@@ -2,7 +2,7 @@
 
 更新日期：2026-11-28
 目前版本：1.0.0（原生 build 2；網頁快取版號 20261156）
-目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d，待 provision）、Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）；尚未送審。
+目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d，待 provision）、Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）、iPhone 實機 QA 全綠；尚未送審。
 
 ## 產品原則
 
@@ -20,9 +20,9 @@
 | Apple 4.2 原生功能 | 桌面小工具、節氣／流日通知、分享、觸覺回饋 | 避免退件，最高優先（四項均已完成；小工具提供今日干支、農曆與生肖） |
 | 隱私合規 | `PrivacyInfo.xcprivacy`、隱私政策頁、Android Data Safety | 送審必要（清單與政策頁已完成；兩商店申報答案見 `PRIVACY-DECLARATIONS.md`，待公開政策網址後填入主控台） |
 | 簽署與發布 | Android release keystore＋AAB；iOS Archive／TestFlight | iOS 簽署 Archive 與 App Store 上傳已完成（2026-11-28，Team HJDU65G2Z9、實機註冊後，build 1.0.0 (2)）；TestFlight 處理與出口合規待完成；Android 正式簽署與 Play 上傳仍待完成 |
-| 實機 QA | iPhone／Android 各一輪，含離線、背景、旋轉 | 降低負評 |
+| 實機 QA | iPhone／Android 各一輪，含離線、背景、旋轉 | iPhone 已完成（2026-11-28，TestFlight build 2、8 項全綠含關 Developer Mode 後仍正常）；Android 仍待 |
 | 搜尋引擎與部署 | 可爬路徑、預渲染、metadata、sitemap | 已完成並上線：12 頁預渲染、真實路徑、per-page title/description/canonical、JSON-LD、robots.txt、sitemap.xml（見下方「搜尋引擎與預渲染」）。2026-11-27 經 `.github/workflows/pages.yml` 部署，自訂網域 `https://www.myzhiming.com/` 已生效（`site.config.json` url＝該網域、basePath＝`/`；repo 根 `CNAME`；Pages cname 經 API 設定、https_enforced＝true）。DNS：www CNAME→turbie0007.github.io、apex A/AAAA→GitHub Pages IPs（Namecheap）。裸網域 https 憑證由 GitHub 非同步核發中，http 裸網域已 301 轉 www |
-| 商店素材 | 截圖、文案、關鍵字、App 圖示 | 繁體中文雙商店文案、Google Play 主題圖片與圖示已完成；18 張原生截圖（iOS iPhone 17、iPad Pro 13 吋 M5、Android Pixel 5）已擷取並通過驗證，見 [素材預覽](store/zh-Hant/index.html) 與 [文案](store/zh-Hant/listing-copy.md)。字數、尺寸及圖片格式已驗證（2026-11-28 以 web 20261155 重拍）；送審前仍須完成實機 QA，補齊支援信箱／網址、公開隱私政策網址及著作權欄位；iOS build 已上傳、尚未送審 |
+| 商店素材 | 截圖、文案、關鍵字、App 圖示 | 繁體中文雙商店文案、Google Play 主題圖片與圖示已完成；18 張原生截圖（iOS iPhone 17、iPad Pro 13 吋 M5、Android Pixel 5）已擷取並通過驗證，見 [素材預覽](store/zh-Hant/index.html) 與 [文案](store/zh-Hant/listing-copy.md)。字數、尺寸及圖片格式已驗證（2026-11-28 以 web 20261155 重拍）；支援信箱／網址、隱私政策網址與著作權已決（見 `store/zh-Hant/asc-form-answers.md`）；iPhone 實機 QA 全綠；iOS build 已上傳、ASC 表單待填、尚未送審 |
 
 ### 本機發布建置（2026-11-23）
 
@@ -51,7 +51,7 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 
 已驗證：11 項發布防呆測試；Android 未簽署 AAB 與 debug 回歸建置；iOS arm64 裝置 Release Archive，含 Widget、農曆資料、隱私清單、網頁資產及 dSYM；App／Widget 版號一致且無 debug dylib。也確認既有未簽署快取及全域 Gradle unsigned 設定不能讓缺少憑證的正式建置通過。
 
-仍待：真實 upload key 的簽署驗證、TestFlight 處理與出口合規問答、內部測試實機 QA（小工具、通知、分享）、公開隱私政策 URL、商店主控台表單與送審、Android 截圖重拍（iOS 已於 2026-11-28 重拍）。未簽署建置成功不等於可送審；小工具桌面互動、通知與分享仍需實機驗證。
+仍待：真實 upload key 的簽署驗證、ASC 表單填寫與送審（iOS）、Android 截圖重拍／實機 QA／Play 上傳。公開隱私政策 URL 已上線、iPhone 實機 QA 已全綠（2026-11-28）。未簽署建置成功不等於可送審；小工具桌面互動、通知與分享仍需實機驗證。
 
 ### 搜尋引擎與預渲染（2026-11-26）
 

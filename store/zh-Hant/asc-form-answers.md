@@ -77,7 +77,7 @@
 | 欄位 | 答案 |
 | --- | --- |
 | Sign-in required | **否**（無帳號、無需測試帳號） |
-| Contact（姓名／Email／電話） | Andirew／vapourware@hotmail.com／電話未提供（選填）。註：「Andirew」照使用者輸入登載，若為 Andrew 之誤請告知修正 |
+| Contact（姓名／Email／電話） | Andirew／vapourware@hotmail.com／電話未提供（選填）。Andirew 為使用者品牌拼字（與 TikTok @andirew66 一致），非誤字 |
 | Notes | 貼下列合并文字 |
 
 **Notes**（listing 測試指引＋4.2 原生功能說明，<4000 bytes）：
