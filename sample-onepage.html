@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>知命 · 單頁全覽 Sample</title>
+<link rel="stylesheet" href="assets/css/onepage.css?v=20261157">
+</head>
+<body class="op-page">
+<div class="op-scope op-wrap">
+  <header class="op-head">
+    <div class="op-seal">知<br>命</div>
+    <div class="op-title">單頁全覽</div>
+    <span class="op-badge">SAMPLE · 密集表格模式</span>
+    <div class="op-spacer"></div>
+    <button class="op-btn" id="f-theme" type="button">深色模式</button>
+  </header>
+
+  <form class="op-bar" id="op-form" autocomplete="off">
+    <label class="op-field"><span>出生日期</span><input type="date" id="f-date" value="1975-10-08" min="1900-01-01" max="2100-12-31"></label>
+    <label class="op-field"><span>時間</span><input type="time" id="f-time" value="18:00"></label>
+    <label class="op-field"><span>性別</span>
+      <select id="f-gender"><option value="male">男</option><option value="female">女</option></select>
+    </label>
+    <label class="op-check"><input type="checkbox" id="f-latezi" checked>晚子時換日</label>
+    <label class="op-check"><input type="checkbox" id="f-truesolar">真太陽時</label>
+    <label class="op-field"><span>城市</span><select id="f-city" disabled></select></label>
+    <button class="op-btn is-primary" id="f-sample" type="button">載入示例</button>
+    <button class="op-btn" id="f-reset" type="button">回到今日</button>
+  </form>
+
+  <div class="op-meta" id="op-meta"></div>
+
+  <div class="op-scroll">
+    <div class="op-board" id="op-board"></div>
+  </div>
+
+  <p class="op-foot">點選大運／流年／節氣／流月／流日／流時可切換時點，左側流日・流月・流年・大運四欄與神煞即時連動；「今」為當前時點。計算與資料皆在本機。</p>
+</div>
+<script type="module" src="assets/js/onepage-sample.js?v=20261157"></script>
+</body>
+</html>

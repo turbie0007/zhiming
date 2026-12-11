@@ -1,27 +1,30 @@
 import {
   STEMS, BRANCHES, ELEMENT_LABEL, ANIMALS, CITIES, JIE_MAP,
   LUNAR_DAYS, GENDER_LABEL, CLIMATE,
-} from './data.js?v=20261156';
+} from './data.js?v=20261157';
 import {
   computeChart, todayOverview, beijingNowParts, elementOfStem, elementOfBranch,
   analyzeInteractions, interactionSummary, periodTable, hourPeriod,
-} from './bazi.js?v=20261156';
+} from './bazi.js?v=20261157';
+import {
+  defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
+} from './onepage.js?v=20261157';
 import {
   lunarMonthList, lunarToSolar, solarToLunar, formatLunar, lunarYearLabel, formatDate,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261156';
+} from './astro.js?v=20261157';
 import {
   isNative, haptic, shareNative, notificationPermission,
   requestNotificationPermission, scheduleNotifications, cancelNotifications, syncStatusBar,
-} from './native.js?v=20261156';
-import { ARTICLES } from './learn.js?v=20261156';
-import { GLOSSARY } from './glossary.js?v=20261156';
-import { esc, icon } from './ui.js?v=20261156';
-import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261156';
+} from './native.js?v=20261157';
+import { ARTICLES } from './learn.js?v=20261157';
+import { GLOSSARY } from './glossary.js?v=20261157';
+import { esc, icon } from './ui.js?v=20261157';
+import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261157';
 import {
   cloudEnabled, membershipActive, captureRedirectSession, currentUser,
   signInWithEmail, signOut, fetchMembership, pullRecords, pushRecords, mergeRecords, invokeBilling,
-} from './cloud.js?v=20261156';
+} from './cloud.js?v=20261157';
 
 const STORAGE = {
   records: 'zhiming.records.v3',
@@ -62,6 +65,10 @@ const SAMPLE_INPUT = {
   lateZi: true,
 };
 
+function loadChartMode() {
+  try { return localStorage.getItem('zhiming.chartMode.v1') === 'cards' ? 'cards' : 'page'; } catch { return 'page'; }
+}
+
 const state = {
   chart: null,
   formInput: null,
@@ -69,6 +76,7 @@ const state = {
   period: null,
   timeline: null,
   compact: false,
+  chartMode: loadChartMode(),
   records: [],
   recordQuery: '',
   recordTag: '',
@@ -1098,6 +1106,7 @@ function renderChart(chart) {
           <button class="chip-btn" type="button" data-action="png">${icon('image', 15)} 存圖</button>
           <button class="chip-btn" type="button" data-action="print">${icon('print', 15)} 打印</button>
           <button class="chip-btn" type="button" data-action="print-compact">${icon('print', 15)} 精簡列印</button>
+          <button class="chip-btn" type="button" data-action="chart-mode">${icon('book', 15)} ${state.chartMode === 'page' ? '卡片模式' : '單頁全覽'}</button>
         </div>
       </div>
 
@@ -1127,8 +1136,28 @@ function renderChart(chart) {
         </div>` : ''}
       ${chart.timeUnknown ? `<div class="correction-note warn reveal">${icon('info', 15)}<span>時辰未知：時柱、命宮、身宮已略去；起運時間按正午估算。</span></div>` : ''}
 
+      ${state.chartMode === 'page' ? `
+      <section class="card onepage-card reveal" aria-labelledby="onepage-title">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">命盤</p>
+            <h2 id="onepage-title">單頁全覽</h2>
+          </div>
+          <div class="timeline-tools">
+            <button class="chip-btn subtle" type="button" data-action="op-today">回今天</button>
+          </div>
+        </div>
+        <div class="op-scope">
+          <div class="op-scroll">
+            <div class="op-board" id="onepage-body">${onePageMarkup(chart, boardSel(chart), { terms: true })}</div>
+          </div>
+        </div>
+        <p class="chart-foot">四柱、大運、流年、流月、流日、流時與互動神煞同頁全覽；點選軌道串接時點，十神與神煞標籤可點閱釋義。</p>
+      </section>` : ''}
+
       <div class="chart-layout">
         <div class="chart-main">
+          <div class="legacy-cards"${state.chartMode === 'page' ? ' hidden' : ''}>
           <section class="card chart-card ${state.compact ? 'is-compact' : ''} reveal" aria-labelledby="chart-title">
             <div class="card-head">
               <div>
@@ -1140,6 +1169,7 @@ function renderChart(chart) {
             ${renderPillarChart(chart)}
             <p class="chart-foot">年柱為根基與少年，月柱為環境與青年，日柱為自身與伴侶，時柱為子女與歸途。以日干為「我」，其餘干支的關係即十神。</p>
           </section>
+          </div>
 
           <section class="card structure-card reveal" style="--delay: 40ms" aria-labelledby="structure-title">
             <div class="card-head">
@@ -1197,6 +1227,7 @@ function renderChart(chart) {
             <p class="tiny-note">${structure.notes.join(' ')}</p>
           </section>
 
+          <div class="legacy-cards"${state.chartMode === 'page' ? ' hidden' : ''}>
           <section class="card luck-panel reveal" style="--delay: 60ms" id="luck-section">
             <div class="card-head luck-head">
               <div>
@@ -1243,6 +1274,7 @@ function renderChart(chart) {
             </div>
             <div id="watch-body">${renderWatch(chart, selected)}</div>
           </section>
+          </div>
 
           <section class="card palace-card reveal" style="--delay: 100ms">
             <div class="card-head">
@@ -1782,6 +1814,69 @@ function revealTimeline() {
   });
 }
 
+function boardSel(chart) {
+  return {
+    luck: state.selectedLuck,
+    year: state.period?.year ?? null,
+    monthIndex: state.period?.monthIndex ?? null,
+    dayIndex: state.period?.dayIndex ?? null,
+    hourBranch: state.period?.hourBranch ?? null,
+  };
+}
+
+function applyOnePage(sel) {
+  const r = resolveOnePage(state.chart, sel);
+  state.selectedLuck = r.sel.luck;
+  state.period = { year: r.sel.year, monthIndex: r.sel.monthIndex, dayIndex: r.sel.dayIndex, hourBranch: r.sel.hourBranch };
+  state.timeline = { luck: r.sel.luck, year: r.sel.year, monthIndex: r.sel.monthIndex, dayIndex: r.sel.dayIndex };
+  const body = document.getElementById('onepage-body');
+  if (body) {
+    body.innerHTML = onePageMarkup(state.chart, r.sel, { terms: true });
+    centerOnePageDay(body);
+  }
+  refreshPeriod();
+  refreshTimeline();
+}
+
+function bindOnePageEvents() {
+  const body = document.getElementById('onepage-body');
+  if (!body) return;
+  body.addEventListener('click', (event) => {
+    const term = event.target.closest('[data-term]');
+    if (term) { openTerm(term.dataset.term, term); return; }
+    const btn = event.target.closest('button[data-op]');
+    if (!btn || !state.chart) return;
+    applyOnePage(shiftOnePage(state.chart, boardSel(state.chart), btn.dataset.op, Number(btn.dataset.i)));
+  });
+  body.addEventListener('keydown', (event) => {
+    const term = event.target.closest('[data-term]');
+    if (term && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openTerm(term.dataset.term, term);
+      return;
+    }
+    const cell = event.target.closest('.op-cell');
+    if (!cell) return;
+    const rail = cell.closest('.op-rail-cells, .op-days');
+    const items = [...rail.querySelectorAll('.op-cell')];
+    const current = items.indexOf(cell);
+    let next = null;
+    if (event.key === 'ArrowRight') next = (current + 1) % items.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + items.length) % items.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    if (next == null) return;
+    event.preventDefault();
+    const target = items[next];
+    const act = target.dataset.op;
+    const i = Number(target.dataset.i);
+    applyOnePage(shiftOnePage(state.chart, boardSel(state.chart), act, i));
+    const fresh = body.querySelector(`[data-op="${act}"][data-i="${i}"]`);
+    fresh?.focus({ preventScroll: true });
+    fresh?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
+
 function refreshTimeline() {
   const body = document.getElementById('timeline-body');
   if (!body || !state.chart) return;
@@ -1965,6 +2060,7 @@ function bindPeriodSwipe(container) {
 }
 
 function bindResultEvents() {
+  bindOnePageEvents();
   const compactBtn = document.getElementById('compact-btn');
   if (compactBtn) {
     compactBtn.setAttribute('aria-pressed', String(state.compact));
@@ -3382,6 +3478,19 @@ function handleAction(action, target) {
     case 'print': window.print(); break;
     case 'print-compact': printCompact(); break;
     case 'png': exportChartImage(); break;
+    case 'op-today': if (state.chart) applyOnePage(defaultOnePageSel(state.chart)); break;
+    case 'chart-mode': {
+      state.chartMode = state.chartMode === 'page' ? 'cards' : 'page';
+      try { localStorage.setItem('zhiming.chartMode.v1', state.chartMode); } catch { /* private mode */ }
+      if (state.chartMode === 'cards') {
+        state.timeline = { luck: state.selectedLuck, year: state.period?.year ?? null, monthIndex: state.period?.monthIndex ?? null, dayIndex: state.period?.dayIndex ?? null };
+      } else if (state.timeline) {
+        state.selectedLuck = state.timeline.luck;
+        state.period = { year: state.timeline.year, monthIndex: state.timeline.monthIndex, dayIndex: state.timeline.dayIndex, hourBranch: state.period?.hourBranch ?? null };
+      }
+      if (state.chart) renderChart(state.chart);
+      break;
+    }
     case 'go-today': goToday(); break;
     case 'edit': editCurrent(); break;
     case 'dismiss-backup': {

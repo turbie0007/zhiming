@@ -4984,3 +4984,8 @@ body:has(.update-banner:not([hidden])) .toast {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* one-page chart mode */
+.onepage-card { margin: 0 0 18px; }
+.onepage-card .op-scope { font-size: 15px; }
+.legacy-cards[hidden] { display: none; }
