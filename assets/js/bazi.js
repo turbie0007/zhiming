@@ -2,13 +2,13 @@ import {
   STEMS, BRANCHES, STEM_ELEMENTS, BRANCH_ELEMENTS, ELEMENTS, ELEMENT_LABEL,
   ANIMALS, HIDDEN_STEMS, HIDDEN_WEIGHTS, NAYIN, STAGES, STAGE_START,
   JIE_MAP, CITIES, CLIMATE,
-} from './data.js?v=20261157';
+} from './data.js?v=20261159';
 import {
   mod, makeTs, tsParts, formatDate, formatLunar, solarToLunar,
   lunarToSolar, findJieBefore, findJieAfter, lichunTs, addMonths,
   lunarYearLabel, dayOfYear, lunarMonthDays, leapDays, leapMonth,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261157';
+} from './astro.js?v=20261159';
 
 const DAY_MS = 86400000;
 
@@ -629,7 +629,7 @@ export function analyzeInteractions(items) {
 
       STEM_HE.forEach((pair, k) => {
         if (samePair(pair, a.stem, b.stem)) {
-          add(stemMap, `${STEMS[pair[0]]}${STEMS[pair[1]]}合${ELEMENT_LABEL[STEM_HE_ELEMENT[k]]}`, 'he', STEM_HE_ELEMENT[k], sources);
+          add(stemMap, `${STEMS[pair[0]]}${STEMS[pair[1]]}合化${ELEMENT_LABEL[STEM_HE_ELEMENT[k]]}`, 'he', STEM_HE_ELEMENT[k], sources);
         }
       });
       const stemChong = STEM_CHONG.find((pair) => samePair(pair, a.stem, b.stem));
