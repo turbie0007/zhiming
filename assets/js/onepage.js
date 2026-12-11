@@ -1,11 +1,11 @@
 import {
   STEMS, BRANCHES, STEM_ELEMENTS, BRANCH_ELEMENTS, TEN_GOD_SHORT,
   HIDDEN_STEMS, LUNAR_MONTHS, LUNAR_DAYS,
-} from './data.js?v=20261159';
-import { periodTable, analyzeInteractions, getTenGod, hourPeriod } from './bazi.js?v=20261159';
-import { solarToLunar, tsParts } from './astro.js?v=20261159';
-import { GLOSSARY } from './glossary.js?v=20261159';
-import { esc } from './ui.js?v=20261159';
+} from './data.js?v=20261160';
+import { periodTable, analyzeInteractions, getTenGod, hourPeriod } from './bazi.js?v=20261160';
+import { solarToLunar, tsParts } from './astro.js?v=20261160';
+import { GLOSSARY } from './glossary.js?v=20261160';
+import { esc } from './ui.js?v=20261160';
 
 const DAY_MS = 86400000;
 const mod = (n, m) => ((n % m) + m) % m;
@@ -192,7 +192,7 @@ export function onePageMarkup(chart, sel, opts = {}) {
     '</div></div>';
 
   rails += '<div class="op-rail"><div class="op-rail-label">流年</div><div class="op-rail-cells cols-10" role="group" aria-label="流年，使用左右方向鍵切換">' +
-    step.years.map((y, i) => railCell('year', i,
+    step.years.map((y) => railCell('year', y.year,
       `${y.year}${y.isCurrent ? nowBadge : ''}`,
       gzHtml(y.stem, y.branch, y.stemChar, y.branchChar), y.year === s.year)).join('') +
     '</div></div>';
