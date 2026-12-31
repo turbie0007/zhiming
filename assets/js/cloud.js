@@ -1,7 +1,7 @@
 // 雲端會員與命例同步客戶端：以純 fetch 呼叫 Supabase GoTrue／PostgREST，
 // 不引入 SDK，維持靜態 ES modules 與離線原則（未 opted-in 或原生版完全不載入網路）。
-import { CLOUD_CONFIG } from './cloud-config.js?v=20261160';
-import { isNative } from './native.js?v=20261160';
+import { CLOUD_CONFIG } from './cloud-config.js?v=20261167';
+import { isNative } from './native.js?v=20261167';
 
 const SESSION_KEY = 'zhiming.cloud.session.v1';
 
@@ -77,7 +77,9 @@ async function refreshSession() {
     body: JSON.stringify({ refresh_token: session.refresh_token }),
   });
   if (!res.ok) {
-    clearSession();
+    // 只有 GoTrue 明確拒絕這張 refresh_token（4xx）才放棄登入；5xx 或暫時性故障時保留，
+    // 否則一次瞬時失敗就會把已登入的使用者踢回登入頁，還得再收一封魔法連結信。
+    if (res.status < 500) clearSession();
     return null;
   }
   const data = await res.json();

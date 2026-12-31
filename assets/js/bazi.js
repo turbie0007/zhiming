@@ -2,13 +2,13 @@ import {
   STEMS, BRANCHES, STEM_ELEMENTS, BRANCH_ELEMENTS, ELEMENTS, ELEMENT_LABEL,
   ANIMALS, HIDDEN_STEMS, HIDDEN_WEIGHTS, NAYIN, STAGES, STAGE_START,
   JIE_MAP, CITIES, CLIMATE,
-} from './data.js?v=20261160';
+} from './data.js?v=20261167';
 import {
   mod, makeTs, tsParts, formatDate, formatLunar, solarToLunar,
   lunarToSolar, findJieBefore, findJieAfter, lichunTs, addMonths,
   lunarYearLabel, dayOfYear, lunarMonthDays, leapDays, leapMonth,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261160';
+} from './astro.js?v=20261167';
 
 const DAY_MS = 86400000;
 

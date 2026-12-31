@@ -1,30 +1,30 @@
 import {
   STEMS, BRANCHES, ELEMENT_LABEL, ANIMALS, CITIES, JIE_MAP,
   LUNAR_DAYS, GENDER_LABEL, CLIMATE,
-} from './data.js?v=20261160';
+} from './data.js?v=20261167';
 import {
   computeChart, todayOverview, beijingNowParts, elementOfStem, elementOfBranch,
   analyzeInteractions, interactionSummary, periodTable, hourPeriod,
-} from './bazi.js?v=20261160';
+} from './bazi.js?v=20261167';
 import {
   defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
-} from './onepage.js?v=20261160';
+} from './onepage.js?v=20261167';
 import {
   lunarMonthList, lunarToSolar, solarToLunar, formatLunar, lunarYearLabel, formatDate,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261160';
+} from './astro.js?v=20261167';
 import {
   isNative, haptic, shareNative, notificationPermission,
   requestNotificationPermission, scheduleNotifications, cancelNotifications, syncStatusBar,
-} from './native.js?v=20261160';
-import { ARTICLES } from './learn.js?v=20261160';
-import { GLOSSARY } from './glossary.js?v=20261160';
-import { esc, icon } from './ui.js?v=20261160';
-import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261160';
+} from './native.js?v=20261167';
+import { ARTICLES } from './learn.js?v=20261167';
+import { GLOSSARY } from './glossary.js?v=20261167';
+import { esc, icon } from './ui.js?v=20261167';
+import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261167';
 import {
   cloudEnabled, membershipActive, captureRedirectSession, currentUser,
   signInWithEmail, signOut, fetchMembership, pullRecords, pushRecords, mergeRecords, invokeBilling,
-} from './cloud.js?v=20261160';
+} from './cloud.js?v=20261167';
 
 const STORAGE = {
   records: 'zhiming.records.v3',
@@ -430,7 +430,10 @@ function linkFor(path) {
 }
 
 function normalizePath(raw) {
-  const trimmed = raw.replace(/index\.html$/, '').replace(/\/+$/, '');
+  // Stripe 帳單回跳把標記放在 hash 裡（#/records?cloud=success），路由只認路徑；
+  // 不剝掉查詢串就會落到 renderError，使用者付完款會看到「頁面不存在」。
+  const [pathOnly] = raw.split('?');
+  const trimmed = pathOnly.replace(/index\.html$/, '').replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
 }
 
@@ -2420,6 +2423,20 @@ function updateCloudCard() {
   if (el) el.outerHTML = cloudCardHtml();
 }
 
+// 只列已實作的權利：原生 App 不接雲端，故一律寫「網頁版」，不可宣稱手機 App 同步。
+function cloudPerksHtml() {
+  const perks = [
+    ['命例備份到雲端', '清除瀏覽器資料、換電腦或重灌系統之後，仍能取回全部命盤。'],
+    ['跨裝置繼續使用', '在任何裝置的網頁版登入同一帳號，自動以最後編輯的版本合併。'],
+    ['本機功能不受影響', '本機儲存、匯出 JSON 永久免費；會員只負責備份與同步，可隨時關閉上傳。'],
+  ];
+  return `
+    <div class="cloud-perks">
+      <p class="cloud-price">知命會員<b>US$20／年</b><span>約每月 US$1.7 · 可隨時取消</span></p>
+      <ul>${perks.map(([title, note]) => `<li>${icon('check', 14)}<div><b>${title}</b><span>${note}</span></div></li>`).join('')}</ul>
+    </div>`;
+}
+
 function cloudCardHtml() {
   if (!cloudEnabled()) return '';
   const user = currentUser();
@@ -2430,17 +2447,19 @@ function cloudCardHtml() {
   let body;
   if (!user) {
     body = `
-      <p class="cloud-lede">本機保存免費、離線可用。會員（US$20／年）解鎖雲端備份與跨裝置同步；命例上傳前需你明確同意。</p>
+      <p class="cloud-lede">命例預設只存在這台裝置的瀏覽器裡。開通會員即可備份到雲端，並在其他裝置的網頁版取回。</p>
+      ${cloudPerksHtml()}
       <form class="cloud-signin" id="cloud-signin">
         <label class="cloud-field"><span>Email</span>
           <input type="email" name="email" required placeholder="you@example.com" autocomplete="email" value="${esc(state.cloud.email)}">
         </label>
         <button class="chip-btn" type="button" data-action="cloud-signin">${icon('arrowRight', 15)} 寄送登入連結</button>
       </form>
-      <p class="cloud-note">以 Email magic link 登入／註冊，無需密碼。詳見<a href="${linkFor('/privacy')}">隱私政策</a>。</p>`;
+      <p class="cloud-note">以 Email magic link 登入／註冊，無需密碼。開通會員後即可備份。詳見<a href="${linkFor('/privacy')}">隱私政策</a>。</p>`;
   } else if (!member) {
     body = `
-      <p class="cloud-lede">已登入 <b>${esc(user.email || '')}</b>。尚未開通會員：雲端備份與同步需會員（US$20／年）。</p>
+      <p class="cloud-lede">已登入 <b>${esc(user.email || '')}</b>。開通會員即可啟用雲端備份與跨裝置同步。</p>
+      ${cloudPerksHtml()}
       <div class="cloud-actions">
         <button class="chip-btn" type="button" data-action="cloud-upgrade">${icon('spark', 15)} 升級會員 US$20／年</button>
         <button class="chip-btn subtle" type="button" data-action="cloud-signout">登出</button>
@@ -2521,9 +2540,9 @@ async function cloudSignIn() {
 
 async function cloudUpgrade() {
   try {
-    const { url } = await invokeBilling('create-checkout');
-    if (url) location.href = url;
-    else toast('無法建立付款頁');
+    const res = await invokeBilling('create-checkout');
+    if (res.url) location.href = res.url;
+    else toast(res.error ? `無法建立付款頁：${res.error}` : '無法建立付款頁');
   } catch (err) {
     toast(err.message);
   }
@@ -2531,9 +2550,9 @@ async function cloudUpgrade() {
 
 async function cloudPortal() {
   try {
-    const { url } = await invokeBilling('create-portal');
-    if (url) location.href = url;
-    else toast('無法開啟訂閱管理');
+    const res = await invokeBilling('create-portal');
+    if (res.url) location.href = res.url;
+    else toast(res.error ? `無法開啟訂閱管理：${res.error}` : '無法開啟訂閱管理');
   } catch (err) {
     toast(err.message);
   }
@@ -2809,15 +2828,6 @@ function bindRecordTools() {
     cloudSignin.addEventListener('submit', (event) => {
       event.preventDefault();
       cloudSignIn();
-    });
-  }
-  const cloudToggle = document.querySelector('[data-action="cloud-toggle"]');
-  if (cloudToggle) {
-    cloudToggle.addEventListener('change', () => {
-      setCloudSync(cloudToggle.checked);
-      updateCloudCard();
-      if (cloudToggle.checked) syncCloud();
-      else toast('已關閉雲端備份');
     });
   }
 }
@@ -3596,6 +3606,17 @@ function handleAction(action, target) {
   }
 }
 
+// 走委派而非直接綁元素：updateCloudCard() 用 outerHTML 整塊換掉 #cloud-card，
+// 綁在舊節點上的監聽器會跟著消失，開關就變成點了沒反應。
+document.addEventListener('change', (event) => {
+  const cloudToggle = event.target.closest('[data-action="cloud-toggle"]');
+  if (!cloudToggle) return;
+  setCloudSync(cloudToggle.checked);
+  updateCloudCard();
+  if (cloudToggle.checked) syncCloud();
+  else toast('已關閉雲端備份');
+});
+
 document.addEventListener('click', (event) => {
   const skipLink = event.target.closest('.skip-link');
   if (skipLink) {
@@ -3700,6 +3721,21 @@ refreshCloudMembership().then(() => {
   updateCloudCard();
   if (cloudMember() && cloudSyncOn()) scheduleCloudSync();
 });
+const cloudFlag = (location.hash.match(/[?&]cloud=(success|cancel)/) || [])[1];
+if (cloudFlag) {
+  history.replaceState({}, '', `${location.pathname}${location.search}#/records`);
+  if (cloudFlag === 'cancel') toast('已取消付款，未收取費用。');
+  else {
+    toast('付款完成，正在確認會員狀態…');
+    // webhook 寫入可能晚於回跳，延遲再拉一次，避免畫面停在「尚未開通」。
+    setTimeout(async () => {
+      await refreshCloudMembership();
+      updateCloudCard();
+      if (cloudMember()) scheduleCloudSync();
+      else toast('尚未收到付款結果，請稍後重新整理頁面。');
+    }, 4000);
+  }
+}
 
 function setupServiceWorker() {
   if (window.Capacitor?.isNativePlatform?.()) return;

@@ -2345,7 +2345,7 @@ input, select, textarea {
 }
 
 .page-head {
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 }
 
 .page-head h1 {
@@ -2369,8 +2369,8 @@ input, select, textarea {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 22px;
-  padding-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
   color: var(--ink-3);
@@ -2521,7 +2521,7 @@ input, select, textarea {
 }
 
 .empty-state {
-  padding: 70px 24px;
+  padding: 44px 24px;
   border: 1px dashed var(--line-strong);
   border-radius: 20px;
   text-align: center;
@@ -2531,13 +2531,13 @@ input, select, textarea {
 .empty-seal {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 18px;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
   border: 1px solid var(--gold);
   border-radius: 50%;
   font-family: var(--serif);
-  font-size: 27.5px;
+  font-size: 23px;
   color: var(--gold);
 }
 
@@ -2547,7 +2547,7 @@ input, select, textarea {
 }
 
 .empty-state p {
-  margin-bottom: 22px;
+  margin-bottom: 16px;
   font-size: 14.5px;
   color: var(--ink-3);
 }
@@ -3798,7 +3798,7 @@ body:has(.update-banner:not([hidden])) .toast {
   }
 
   .empty-state {
-    padding: 50px 18px;
+    padding: 34px 16px;
   }
 }
 
@@ -4653,11 +4653,93 @@ body:has(.update-banner:not([hidden])) .toast {
   }
 }
 
+.cloud-card {
+  padding-bottom: 20px;
+}
+
+.cloud-card .card-head {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .cloud-card {
+    padding-bottom: 16px;
+  }
+}
+
 .cloud-lede {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: var(--ink-2);
   font-size: 15px;
   line-height: 1.9;
+}
+
+.cloud-perks {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.cloud-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0 0 12px;
+  color: var(--ink-3);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.cloud-price b {
+  color: var(--cinnabar);
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.cloud-price span {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+.cloud-perks ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cloud-perks li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  gap: 8px;
+  color: var(--cinnabar);
+}
+
+.cloud-perks li svg {
+  margin-top: 5px;
+}
+
+.cloud-perks li div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cloud-perks li b {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.cloud-perks li span {
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.75;
 }
 
 .cloud-signin {
@@ -4712,7 +4794,7 @@ body:has(.update-banner:not([hidden])) .toast {
 }
 
 .cloud-note {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   color: var(--ink-3);
   font-size: 14px;
   line-height: 1.8;

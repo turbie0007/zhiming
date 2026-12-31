@@ -80,3 +80,9 @@ create policy "delete own records when member"
   on public.cloud_records for delete
   to authenticated
   using (auth.uid() = user_id and public.is_active_member(auth.uid()));
+
+-- PostgREST 以 anon／authenticated 角色查詢；若專案建立時未勾「Grant API access to new tables
+-- automatically」，migration 建的表不會自動開放，需明確授權。真正的存取仍由上面 RLS 決定。
+grant usage on schema public to anon, authenticated;
+grant select on public.memberships to authenticated;
+grant select, insert, update, delete on public.cloud_records to authenticated;
