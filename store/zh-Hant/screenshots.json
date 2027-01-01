@@ -2,10 +2,10 @@
   "locale": "zh-Hant",
   "status": "browser-draft-not-for-submission",
   "sourceType": "Chrome responsive web capture, not native iOS or Android",
-  "capturedAt": "2026-11-28T13:58:34.626Z",
+  "capturedAt": "2027-01-01T08:24:02.556Z",
   "appVersion": "1.0.0",
-  "nativeBuild": 2,
-  "webVersion": "20261156",
+  "nativeBuild": 3,
+  "webVersion": "20261171",
   "demoData": "All names, birth inputs, notes and records are fictional fixtures in an isolated browser profile.",
   "limitations": [
     "No native status bars, safe-area insets, platform fonts or system dialogs are represented.",
@@ -13,10 +13,10 @@
     "Native widgets, notifications and sharing are not simulated."
   ],
   "sources": {
-    "index.html": "557c89093ec8d3f7b88dfa7fd1ce48a498b3fd0843edd8e84101a02b15854f95",
-    "assets/js/app.js": "70cb553291b7578bf0ff5996db58e198b41a0a905685a942178d30d0ee0cfd07",
-    "assets/css/style.css": "713f993e4d9b0dae7f2652b140bc00330fbb68e3ff2047fc1fb0f30053d2eec2",
-    "sw.js": "2c1c4d6c25b25e8c4ec75fc259e4efaf0f521c3bccc0cdb1fe22f20a993177a8"
+    "index.html": "2ec52fcbb280fbe257e44cb37e4df58aeb46736145552ecb3569bc03ac5c5cdc",
+    "assets/js/app.js": "d7b77d72b39a5930ecc8a4cf8ca40d859b3b603fa312d036c540c9c5c3c8ddbd",
+    "assets/css/style.css": "0bdf23285ec4f297415910b8d5d7d55a0e5ba9aad4de2dc174b75adad758df1e",
+    "sw.js": "5e6bc153cee00958b366740ad03ed6012ba39bd3a036e8f81f519cce15c45dc1"
   },
   "formats": [
     {

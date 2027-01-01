@@ -1,8 +1,8 @@
-# App Store Connect 表單答案對照（iOS 1.0.0 build 2）
+# App Store Connect 表單答案對照（iOS 1.0.0 build 3）
 
-更新日期：2026-11-28
+更新日期：2027-01-01
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
-現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`、build 1.0.0 (2) 已上傳（Uploaded to Apple）。
+現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`、build 1.0.0 (3) 已在本機 Archive（`artifacts/ios/2027-01-01T08-09-09-073Z-signed/`，並複製至 `~/Library/Developer/Xcode/Archives/2027-01-01/Zhiming-build3.xcarchive`），**尚未上傳**；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本。
 用法：照下列欄位貼值；標「待決」者需使用者提供，不得代填虛構聯絡方式。
 
 > 名稱已统一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
@@ -36,7 +36,7 @@
 | Marketing URL（選填） | https://www.myzhiming.com/ |
 | Copyright | 2026 Wang Jen Lim（Apple 自動加 ©） |
 | What's New | 留空（首版不適用） |
-| Build | 選 1.0.0 (2)（TestFlight 處理完成後可選） |
+| Build | 選 1.0.0 (3)（上傳並完成 TestFlight 處理後可選；舊 build 2 的網頁資產已過期，不要選） |
 | App Preview | 不上傳（選填） |
 
 **Description**（純文字、661 字，直接貼）：
@@ -66,7 +66,7 @@
 使用邊界
 時辰未知時，時柱、命宮與身宮會略去，起運時間按正午估算。內容僅供傳統文化研習與資訊整理，不構成醫療、法律、投資、婚戀或其他現實決策建議，也不保證任何人生結果。請勿依據排盤結果作出重大決定。
 
-**截圖**（已重拍、驗證 PASS，web 20261155）：
+**截圖**（2027-01-01 以 web 20261171／build 3 重拍，`node scripts/store-assets/validate.mjs` PASS）：
 
 - iPhone 6.9 吋（1206×2622）：`store/zh-Hant/native/ios-iphone/01-chart.png` … `06-dark.png`，依序上傳 6 張。
 - iPad 13 吋（2064×2752）：binary 為 universal，需上傳 `store/zh-Hant/native/ios-ipad/01-chart.png` … `06-dark.png` 6 張。

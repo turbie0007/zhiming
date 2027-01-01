@@ -71,17 +71,17 @@ async function evaluate(expression) {
 }
 async function waitFor(expression) {
   return evaluate(`new Promise((resolve, reject) => {
-    const deadline = performance.now() + 12000;
+    const deadline = performance.now() + 20000;
     const check = () => {
       if (${expression}) return resolve(true);
-      if (performance.now() > deadline) return reject(new Error('Expected UI did not appear: ' + location.href + ' | ' + document.body?.innerText.slice(0, 300)));
-      requestAnimationFrame(check);
+      if (performance.now() > deadline) return reject(new Error('Expected UI did not appear: ' + location.href + ' | ready=' + document.readyState + ' | js=' + [...document.scripts].map(s => s.src).length + ' | ' + document.body?.innerText.slice(0, 120)));
+      setTimeout(check, 50);
     }; check();
   })`);
 }
 async function settle() {
   await evaluate('document.fonts.ready');
-  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  await evaluate('new Promise(resolve => setTimeout(() => setTimeout(resolve, 60), 60))');
 }
 async function screenshot(path) {
   await settle();
@@ -127,7 +127,7 @@ const formats = [
 const webVersion = (await readFile(join(root, 'index.html'), 'utf8')).match(/style\.css\?v=(\d+)/)?.[1] || 'unknown';
 const manifest = {
   locale: 'zh-Hant', status: 'browser-draft-not-for-submission', sourceType: 'Chrome responsive web capture, not native iOS or Android',
-  capturedAt: new Date().toISOString(), appVersion: '1.0.0', nativeBuild: 2, webVersion,
+  capturedAt: new Date().toISOString(), appVersion: '1.0.0', nativeBuild: 3, webVersion,
   demoData: 'All names, birth inputs, notes and records are fictional fixtures in an isolated browser profile.',
   limitations: ['No native status bars, safe-area insets, platform fonts or system dialogs are represented.', 'Replace raw captures with real app captures and recheck layout before submission.', 'Native widgets, notifications and sharing are not simulated.'],
   sources: {}, formats, scenes, screenshots: [], checks: [],
@@ -165,6 +165,23 @@ function posterHtml(format, scene, imageData, index) {
   img{width:100%;height:100%;display:block}footer{position:absolute;left:${gap}px;right:${gap}px;bottom:${Math.round(h * .012)}px;color:${muted};font-size:${Math.round(w * (tablet ? .011 : .018))}px;letter-spacing:.08em;display:flex;justify-content:space-between}
   </style><div class="rings"></div><header><b>知命 · 四柱研習</b><span>${String(index + 1).padStart(2, '0')} / 06</span></header><div class="copy"><h1>${esc(scene.title)}</h1><p>${esc(scene.subtitle)}</p></div><div class="capture"><img src="${imageData}"></div><footer><span>傳統文化研習 · 不作決策建議</span><span>虛構示例資料</span></footer></html>`;
 }
+async function goto(url) {
+  const loaded = new Promise((resolveLoad) => {
+    const onMessage = ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.method !== 'Page.loadEventFired') return;
+      socket.removeEventListener('message', onMessage);
+      resolveLoad();
+    };
+    socket.addEventListener('message', onMessage);
+    setTimeout(() => { socket.removeEventListener('message', onMessage); resolveLoad(); }, 20000);
+  });
+  await call('Page.navigate', { url });
+  await loaded;
+  // The load event lands before the module graph finishes executing, and an
+  // evaluate issued in between resolves against the previous document.
+  await evaluate("new Promise((resolve) => setTimeout(resolve, document.querySelector('#chart-form') ? 0 : 1500))");
+}
 async function renderHtml(html, width, height, path) {
   await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await call('Page.navigate', { url: 'about:blank' });
@@ -182,7 +199,7 @@ try {
     await mkdir(join(output, posterDir), { recursive: true });
     await call('Emulation.setDeviceMetricsOverride', { width: format.vw, height: format.vh, deviceScaleFactor: format.scale, mobile: !format.id.endsWith('ipad') });
     await call('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await call('Page.navigate', { url: origin });
+    await goto(origin);
     await waitFor("document.querySelector('#chart-form')");
     await evaluate(`(() => {
       localStorage.setItem('zhiming.theme.v1', 'light');
@@ -190,7 +207,7 @@ try {
       localStorage.setItem('zhiming.records.v3', ${JSON.stringify(JSON.stringify(records))});
       localStorage.setItem('zhiming.backup.v1', JSON.stringify({lastExport:new Date().toISOString()}));
     })()`);
-    await call('Page.navigate', { url: `${origin}/?store-capture=${format.id}#/chart` });
+    await goto(`${origin}/?store-capture=${format.id}#/chart`);
     await waitFor("document.querySelector('.chart-card') && document.documentElement.dataset.theme === 'light'");
     for (const scene of scenes) {
       if (scene.hash) {
@@ -263,6 +280,7 @@ try {
   </style><main><div class="tag">ZHIMING / STORE ASSETS / 繁體中文</div><h1>知命，商店素材。</h1><p>一套安靜、清楚，以真實功能為主的上架素材草稿。</p><div class="notice"><strong>截圖狀態：網頁版實際渲染的排版草稿，尚不可直接視為原生送審截圖。</strong><br>使用隔離的瀏覽器與虛構命例，沒有修改 App 畫面來假裝未實作功能。尺寸符合指定素材規格；iOS／Android 字型、狀態列、安全區與原生互動仍須以實際 App 重新擷取核對。圖示與主題圖片為獨立品牌素材。尚未上傳或發布。</div><nav><a href="listing-copy.md">商店文案</a><a href="listing.json">文案 JSON</a><a href="contact-sheet.png">六張總覽</a><a href="screenshots.json">來源與尺寸清單</a></nav>${cards}<section><h2>Google Play 主題圖片 <small>1024 × 500</small></h2><a href="google-play-feature-1024x500.png" download><img class="feature" src="google-play-feature-1024x500.png" alt="知命四柱八字，以節氣為綱，讀時間的脈絡；本機排盤、命例整理與傳統文化研習。"></a><h2>商店圖示</h2><div class="icons"><a href="google-play-icon-512.png" download><img src="google-play-icon-512.png" alt="Google Play 512 像素知命圖示"></a><a href="app-store-icon-1024.png" download><img src="app-store-icon-1024.png" alt="App Store 1024 像素知命圖示"></a></div></section></main></html>\n`);
   console.log(`Prepared ${manifest.screenshots.length} screenshot drafts, feature graphic, icons and gallery.`);
 } finally {
+  if (browserErrors.length) console.error('Browser errors:', browserErrors.slice(0, 5).join(' | '));
   await send('Browser.close').catch(() => {});
   socket.close();
 }

@@ -1,8 +1,8 @@
 # 知命 Roadmap
 
 更新日期：2027-01-01
-目前版本：1.0.0（原生 build 2；網頁快取版號 20261171）
-目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d）；2026-12-31 完成 provision 並端到端走通（Stripe 仍 test mode）、2027-01-01 網頁版改為非會員不得保存命例（版號 20261170）；Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）、iPhone 實機 QA 全綠；尚未送審。
+目前版本：1.0.0（原生 build 3；網頁快取版號 20261171）
+目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d）；2026-12-31 完成 provision 並端到端走通（Stripe 仍 test mode）、2027-01-01 網頁版改為非會員不得保存命例（版號 20261170）；Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）、iPhone 實機 QA 全綠；2027-01-01 原生資產 sync 至 20261171、build 升 3 並完成簽署 Archive、商店截圖重拍通過驗證；尚未上傳 build 3、尚未送審。
 
 ## 產品原則
 
@@ -19,10 +19,10 @@
 | --- | --- | --- |
 | Apple 4.2 原生功能 | 桌面小工具、節氣／流日通知、分享、觸覺回饋 | 避免退件，最高優先（四項均已完成；小工具提供今日干支、農曆與生肖） |
 | 隱私合規 | `PrivacyInfo.xcprivacy`、隱私政策頁、Android Data Safety | 送審必要（清單與政策頁已完成；兩商店申報答案見 `PRIVACY-DECLARATIONS.md`，待公開政策網址後填入主控台） |
-| 簽署與發布 | Android release keystore＋AAB；iOS Archive／TestFlight | iOS 簽署 Archive 與 App Store 上傳已完成（2026-11-28，Team HJDU65G2Z9、實機註冊後，build 1.0.0 (2)）；TestFlight 處理與出口合規待完成；Android 正式簽署與 Play 上傳仍待完成 |
+| 簽署與發布 | Android release keystore＋AAB；iOS Archive／TestFlight | iOS 簽署 Archive 與 App Store 上傳已完成（2026-11-28，Team HJDU65G2Z9、實機註冊後，build 1.0.0 (2)）；**2027-01-01 因會員牆與備份文案更新，原生資產已 sync 至 web 20261171，build 升到 1.0.0 (3) 並完成簽署 Archive（App／Widget 同 build、PrivacyInfo 與 dSYM 齊全、無 debug dylib；`get-task-allow` 仍為 true，屬 development 簽署、匯出時重簽），尚未上傳**；TestFlight 處理與出口合規待完成；Android 正式簽署與 Play 上傳仍待完成（versionCode 已同步至 3） |
 | 實機 QA | iPhone／Android 各一輪，含離線、背景、旋轉 | iPhone 已完成（2026-11-28，TestFlight build 2、8 項全綠含關 Developer Mode 後仍正常）；Android 仍待 |
 | 搜尋引擎與部署 | 可爬路徑、預渲染、metadata、sitemap | 已完成並上線：12 頁預渲染、真實路徑、per-page title/description/canonical、JSON-LD、robots.txt、sitemap.xml（見下方「搜尋引擎與預渲染」）。2026-11-27 經 `.github/workflows/pages.yml` 部署，自訂網域 `https://www.myzhiming.com/` 已生效（`site.config.json` url＝該網域、basePath＝`/`；repo 根 `CNAME`；Pages cname 經 API 設定、https_enforced＝true）。DNS：www CNAME→turbie0007.github.io、apex A/AAAA→GitHub Pages IPs（Namecheap）。裸網域 https 憑證由 GitHub 非同步核發中，http 裸網域已 301 轉 www |
-| 商店素材 | 截圖、文案、關鍵字、App 圖示 | 繁體中文雙商店文案、Google Play 主題圖片與圖示已完成；18 張原生截圖（iOS iPhone 17、iPad Pro 13 吋 M5、Android Pixel 5）已擷取並通過驗證，見 [素材預覽](store/zh-Hant/index.html) 與 [文案](store/zh-Hant/listing-copy.md)。字數、尺寸及圖片格式已驗證（2026-11-28 以 web 20261155 重拍）；支援信箱／網址、隱私政策網址與著作權已決（見 `store/zh-Hant/asc-form-answers.md`）；iPhone 實機 QA 全綠；iOS build 已上傳、ASC 表單待填、尚未送審 |
+| 商店素材 | 截圖、文案、關鍵字、App 圖示 | 繁體中文雙商店文案、Google Play 主題圖片與圖示已完成；18 張原生截圖（iOS iPhone 17、iPad Pro 13 吋 M5、Android Pixel 5）已擷取並通過驗證，見 [素材預覽](store/zh-Hant/index.html) 與 [文案](store/zh-Hant/listing-copy.md)。字數、尺寸及圖片格式已驗證（2027-01-01 以 web 20261171／build 3 重拍 iOS iPhone 17 與 iPad Pro 13 吋共 12 張原生截圖，18 張排版草稿與來源雜湊一併更新，`node scripts/store-assets/validate.mjs` **PASS**；Android 原生截圖仍是 2026-11-26 舊版，Play 送審前重拍）；支援信箱／網址、隱私政策網址與著作權已決（見 `store/zh-Hant/asc-form-answers.md`）；iPhone 實機 QA 全綠；ASC 表單待填、尚未送審 |
 
 ### 本機發布建置（2026-11-23）
 
@@ -119,7 +119,7 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 3. **輪替 webhook signing secret**：先前在對話中出現過一組 `whsec_`，應在 Stripe 後台重設並同步更新 edge secret（待使用者批准執行）。
 4. **驗證收尾**：無痕裝置取回、離線刪除後再同步的 tombstone 行為，需在使用者自己的會員帳號上跑一次。
 5. **原生決策**：手機 App 維持免費本機、不擋保存也不接雲端；若要讓 App 也能買會員，必須改走 Apple／Google IAP 並重送審。
-6. **原生資產與商店素材**：會員牆與備份說法的改動都在網頁端，iOS／Android 需 `npx cap sync` 後才進入下一次 Archive／AAB（原生不限存命例，故僅備份提醒與 page-lede 用詞受影響）；`scripts/store-assets/validate.mjs` 仍因來源雜湊停在 web 20261156 而要求重拍 18 張截圖。
+6. ~~**原生資產與商店素材**~~（已完成 2027-01-01）：`cap sync` 已把 iOS／Android 封包更新到 web 20261171（兩端的 `public/` 為建置產物、不入 repo），原生 build 升 3、截圖重拍、`validate.mjs` PASS。`scripts/store-assets/generate.mjs` 的 `waitFor` 改以 `setTimeout` 輪詢並新增 `goto()` 等 `Page.loadEventFired`：原本在 `Page.navigate` 後立刻 evaluate 會綁到尚未執行 module 的舊文件，12 秒內看不到 `#chart-form` 而整個重拍失敗。
 
 ## 工程持續軌
 

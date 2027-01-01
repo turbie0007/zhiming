@@ -3,16 +3,16 @@
   "note": "Captured on iOS Simulator and Android emulator with fictional fixtures. Simulator captures are store-usable; physical-device QA (widgets, notifications, sharing) remains pending.",
   "capturedWith": "scripts/native-qa/capture.mjs",
   "appVersion": "1.0.0",
-  "nativeBuild": 2,
-  "webVersion": "20261156",
+  "nativeBuild": 3,
+  "webVersion": "20261171",
   "bundleId": "top.turbie.zhiming",
   "devices": {
     "ios-iphone": {
       "platform": "ios",
       "device": "Zhiming-QA-iPhone",
       "runtime": "iOS-27-2",
-      "state": "Booted",
-      "capturedAt": "2026-11-28T14:00:21.276Z",
+      "state": "Shutdown",
+      "capturedAt": "2027-01-01T08:12:35.241Z",
       "screenshots": [
         {
           "scene": "01-chart",
@@ -282,8 +282,8 @@
       "platform": "ios",
       "device": "iPad Pro 13-inch (M5)",
       "runtime": "iOS-27-2",
-      "state": "Booted",
-      "capturedAt": "2026-11-28T14:00:56.035Z",
+      "state": "Shutdown",
+      "capturedAt": "2027-01-01T08:14:36.552Z",
       "screenshots": [
         {
           "scene": "01-chart",

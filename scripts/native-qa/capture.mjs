@@ -9,6 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const platform = process.argv[2];
 if (!['ios', 'android'].includes(platform)) throw new Error('Usage: node scripts/native-qa/capture.mjs ios|android');
 const bundleId = 'top.turbie.zhiming';
+const NATIVE_BUILD = 3;
 const out = join(root, 'store/zh-Hant/native');
 await mkdir(out, { recursive: true });
 const driverSrc = await readFile(join(root, 'scripts/native-qa/driver.js'), 'utf8');
@@ -51,12 +52,13 @@ async function updateManifest(deviceName, entry) {
         note: 'Captured on iOS Simulator and Android emulator with fictional fixtures. Simulator captures are store-usable; physical-device QA (widgets, notifications, sharing) remains pending.',
         capturedWith: 'scripts/native-qa/capture.mjs',
         appVersion: '1.0.0',
-        nativeBuild: 2,
+        nativeBuild: NATIVE_BUILD,
         webVersion,
         bundleId,
         devices: {},
       };
   manifest.webVersion = webVersion;
+  manifest.nativeBuild = NATIVE_BUILD;
   manifest.devices[deviceName] = entry;
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
