@@ -1,8 +1,8 @@
 # 知命 Roadmap
 
-更新日期：2026-11-28
-目前版本：1.0.0（原生 build 2；網頁快取版號 20261156）
-目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d，待 provision）、Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）、iPhone 實機 QA 全綠；尚未送審。
+更新日期：2027-01-01
+目前版本：1.0.0（原生 build 2；網頁快取版號 20261171）
+目前狀態：20 項改善與命例管理完成；Capacitor iOS／Android 已可編譯並於模擬器啟動；2026-11-22 完成格局與用神分析、隱私政策頁、iOS 隱私清單與觸覺／原生分享／節氣提醒；2026-11-23 完成今日干支桌面小工具與商店隱私申報稿；2026-11-26 完成搜尋引擎結構與預渲染；2026-11-27 網頁版上線自訂網域 `https://www.myzhiming.com/`（GitHub Pages），並完成大運流年時間軸（Phase 1）；2026-11-28 會員變現 scaffold 已 commit／push（63cb70d）；2026-12-31 完成 provision 並端到端走通（Stripe 仍 test mode）、2027-01-01 網頁版改為非會員不得保存命例（版號 20261170）；Apple Developer Program 入會已完成、新增全站版權聲明與 LICENSE（All Rights Reserved）、完成神煞完整化（17→38 顆，Phase 1）、iOS build 1.0.0 (2) 已上傳 App Store Connect（記錄名稱知命－八字排盤）、iPhone 實機 QA 全綠；尚未送審。
 
 ## 產品原則
 
@@ -96,7 +96,7 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 
 ## 會員變現｜專案 Collection（網頁版優先）
 
-**專案代號：Collection。** 狀態：scaffold 已完成並 push（63cb70d，2026-11-27），但**尚未 kick start——待使用者明確指示才啟動 provision 與上線**。在使用者下達啟動指令前，不建 Supabase／Stripe、不填 `cloud-config.js`、不部署 edge functions；線上會員功能維持關閉（`cloud-config.js` 留空）。
+**專案代號：Collection。** 狀態：**已上線（2026-12-31 起）**。Supabase project `bvelhyicppvpnohjcyix` 已建並跑過 `0001_init.sql`，Email magic link 已開、Site URL／Redirect 已設；三個 edge function 已部署且 secrets 已填；Stripe 帳戶**仍為 test mode**；`cloud-config.js` 已填 publishable key。目前只剩金流與寄件服務未轉正式（見下）。
 
 決策（使用者拍板）：**US$20／年 會員解鎖「命例保存＋雲端儲存／跨裝置同步」；先只上網頁**。原生版維持免費本機、不接雲端（`cloudEnabled()` 於原生回傳 false），故暫不需 IAP、不需重新送審；日後原生接雲端才走商店內購。
 
@@ -108,18 +108,18 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 - **前端**：`assets/js/cloud.js` 以純 fetch 呼 GoTrue／PostgREST（不引 SDK、維持靜態 ES modules）；`cloud-config.js` 放 public-safe URL/anonKey（留空＝雲端整體停用）。命例頁新增「會員與同步」卡：登入、升級、opt-in 雲端備份開關、立即同步、管理訂閱、登出；同步為 per-record last-write-wins＋tombstone（`mergeRecords`）。
 - **隱私**：政策頁新增第三節（自選雲端會員）、生效日 2026-11-27；`PRIVACY-DECLARATIONS.md` 加註原生申報不變。
 
-已完成：schema/RLS、cloud.js、前端會員牆／opt-in／同步、三個 edge function、隱私更新、回歸測試 22 例全通過、版號 20261153、iOS／Android 資產同步。
+已完成並實測：schema/RLS、cloud.js、前端會員牆／opt-in／同步、三個 edge function、隱私更新、版號 20261170。端到端已走通一次（test card 付款 → webhook 寫 `memberships` → 命例頁顯示到期日 → 會員登入後同步成功），代表 `is_active_member()` 與 RLS 寫入規則確實生效。2027-01-01 另修掉「刪除未送達却被雲端舊列還原」（本機刪除帳本 `zhiming.cloudPendingDeletes.v1`）。
 
-**待使用者 provision（我不經手密碼/keys）**：
+同期文字一致性（版號 20261171）：`backupNoticeHtml()` 改為依會員／同步狀態分三種說法——同步中且 30 天內成功過就不打擾；同步中但逾 30 天改提「雲端備份很久沒成功了」；會員未開同步改提「已是會員，但雲端備份未開啟」；其餘維持本機備份提醒，且用詞依 `isNative()` 分「清除 App 資料」與「清除瀏覽器資料」。會員狀態是開機後非同步取回的，故 `refreshBackupNotice()` 只重換 `#backup-notice` 這張卡（不整頁重畫，避免蓋掉正在編輯的備註），接在 `refreshCloudMembership()` 之後與 `cloud-toggle` 變更之後。命例頁 page-lede、空狀態與表單隱私說明的會員措辭也區分網頁／原生，避免宣稱「所有平台都要會員」；`pages.js` 的登陸（含英雄區「命例只存在你自己的裝置裏」）與關於頁改為平台中立說法，因為預渲染 HTML 只有一份、原生與網頁共用；`app.js` 的表單隱私提示與儲存失敗 toast 同樣改為「裝置」。
 
-1. **Supabase**（下一步，不用等 Apple）：
-   1. 建 project：supabase.com → New project，名稱 `zhiming`，region 選 Northeast Asia／Tokyo（離使用者近）；DB 密碼由使用者自行保管。
-   2. 建資料表：SQL Editor → 貼上 `supabase/migrations/0001_init.sql` 全部內容 → Run（建 `memberships`＋`cloud_records`＋RLS 與 `is_active_member()`）。
-   3. 設登入：Authentication → Providers → Email 開啟 magic link；URL Configuration → Site URL 填 `https://www.myzhiming.com/`，Redirect URLs 加 `https://www.myzhiming.com/`（本機測試可再加 `http://localhost:4173`）。
-   4. 拿公開金鑰：Project Settings → API → 複製 **Project URL** 與 **anon public key**（這兩個 public-safe，靠 RLS 保護）交給助理填 `cloud-config.js`。**`service_role` 等私鑰切勿貼進對話**，由使用者在後台自行設定。
-2. **Stripe**：建帳號＋$20／年 訂閱產品/price；設定 webhook 指向 `stripe-webhook` function（事件：`checkout.session.completed`、`customer.subscription.created/updated/deleted`、`invoice.payment_failed`）。
-3. **設定**：填 `assets/js/cloud-config.js` 的 supabaseUrl／supabaseAnonKey；於 Supabase edge secrets 設 `STRIPE_SECRET_KEY`、`STRIPE_PRICE_ID`、`STRIPE_WEBHOOK_SECRET`、`SITE_URL`（皆私鑰，不入 repo、不經對話）。
-4. **部署與驗證**：部署三個 edge functions；端到端（登入→付款→webhook 寫 memberships→同步）待 provision 後驗證，並確認 RLS 確實擋非會員寫入。
+**尚未完成（多數只能在帳戶後台操作，不涉及密碼／私鑰進對話）**：
+
+1. **Stripe 轉 live**：建 live 產品與 US$20／年 price、把 live secret 與 live webhook endpoint 換進 edge secrets、補公司資料；目前預設幣別為 MYR 而定價為 USD，且結帳與portal 仍顯示沙箱帳號名，上線前都要改。
+2. **Supabase 計畫與寄件**：免費專案閒置會被 pause，正式營運需升級 Pro；內建 SMTP 每日限量且寄件地址為 `noreply@mail.app.supabase.io`，需接自架 SMTP（如 Resend）並在 DNS 加 SPF／DKIM，否則新使用者可能收不到登入連結。
+3. **輪替 webhook signing secret**：先前在對話中出現過一組 `whsec_`，應在 Stripe 後台重設並同步更新 edge secret（待使用者批准執行）。
+4. **驗證收尾**：無痕裝置取回、離線刪除後再同步的 tombstone 行為，需在使用者自己的會員帳號上跑一次。
+5. **原生決策**：手機 App 維持免費本機、不擋保存也不接雲端；若要讓 App 也能買會員，必須改走 Apple／Google IAP 並重送審。
+6. **原生資產與商店素材**：會員牆與備份說法的改動都在網頁端，iOS／Android 需 `npx cap sync` 後才進入下一次 Archive／AAB（原生不限存命例，故僅備份提醒與 page-lede 用詞受影響）；`scripts/store-assets/validate.mjs` 仍因來源雜湊停在 web 20261156 而要求重拍 18 張截圖。
 
 ## 工程持續軌
 
@@ -137,7 +137,10 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 
 ## 待拍板決策
 
-- 商業模式：一次買斷或訂閱。
-- 同步策略：維持純本機，或提供 iCloud／Google Drive 加密備份。
+- ~~商業模式：一次買斷或訂閱~~ → 已決：訂閱 US$20／年（專案 Collection）。網頁版非會員不得保存命例（2027-01-01）。
+- ~~同步策略：維持純本機，或提供雲端備份~~ → 已決：網頁走 Supabase 同步（使用者 opt-in），原生仍純本機；iCloud／Google Drive 端到端加密備份暫不排入。
+- 免費額度：現在訪客一張都存不了，是否給「免費 1 張」降低跳出率。
+- 退訂後的處置：目前實作為既有命例仍可開啟、備註、刪除與匯出，只擋新增；是否要更嚴。
+- 原生是否接 IAP：不接就代表手機版永久免費、變現只在網頁。
 - AI 解讀：只做規則式，或提供可選的雲端輔助。
 - 是否先只上一個平台，降低首次送審風險。

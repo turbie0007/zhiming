@@ -1,31 +1,31 @@
 import {
   STEMS, BRANCHES, ELEMENT_LABEL, ANIMALS, CITIES, JIE_MAP,
   LUNAR_DAYS, GENDER_LABEL, CLIMATE,
-} from './data.js?v=20261170';
+} from './data.js?v=20261171';
 import {
   computeChart, todayOverview, beijingNowParts, elementOfStem, elementOfBranch,
   analyzeInteractions, interactionSummary, periodTable, hourPeriod,
-} from './bazi.js?v=20261170';
+} from './bazi.js?v=20261171';
 import {
   defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
-} from './onepage.js?v=20261170';
+} from './onepage.js?v=20261171';
 import {
   lunarMonthList, lunarToSolar, solarToLunar, formatLunar, lunarYearLabel, formatDate,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261170';
+} from './astro.js?v=20261171';
 import {
   isNative, haptic, shareNative, notificationPermission,
   requestNotificationPermission, scheduleNotifications, cancelNotifications, syncStatusBar,
-} from './native.js?v=20261170';
-import { ARTICLES } from './learn.js?v=20261170';
-import { GLOSSARY } from './glossary.js?v=20261170';
-import { esc, icon } from './ui.js?v=20261170';
-import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261170';
+} from './native.js?v=20261171';
+import { ARTICLES } from './learn.js?v=20261171';
+import { GLOSSARY } from './glossary.js?v=20261171';
+import { esc, icon } from './ui.js?v=20261171';
+import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261171';
 import {
   cloudEnabled, membershipActive, captureRedirectSession, currentUser,
   signInWithEmail, signOut, fetchMembership, pullRecords, pushRecords, mergeRecords, invokeBilling,
   pendingDeletes, markDeleted, clearDeleted, tombstoneRow,
-} from './cloud.js?v=20261170';
+} from './cloud.js?v=20261171';
 
 const STORAGE = {
   records: 'zhiming.records.v3',
@@ -687,7 +687,7 @@ function renderForm() {
       <button class="btn btn-primary form-submit" type="submit">
         <span>排盤 · 觀象</span>${icon('arrowRight', 18)}
       </button>
-      <p class="form-privacy">${icon('compass', 14)} 排盤計算全程在瀏覽器本地完成</p>
+      <p class="form-privacy">${icon('compass', 14)} 排盤計算全程在裝置本地完成</p>
     </form>
   `;
 }
@@ -2371,23 +2371,50 @@ function duplicateInfo(records) {
 }
 
 function backupNoticeHtml(records) {
+  const cloud = !isNative() && cloudEnabled();
+  const syncing = cloud && cloudMember() && cloudSyncOn();
+  const lastSync = Date.parse(localStorage.getItem(STORAGE.cloudLastSync) || '');
+  if (syncing && !Number.isNaN(lastSync) && Date.now() - lastSync < 30 * 86400000) return '';
   if (!backupNoticeDue(records)) return '';
   const meta = loadBackupMeta();
   const last = Date.parse(meta.lastExport || '');
   const label = Number.isNaN(last)
     ? '尚未導出過備份'
     : `上次備份：${new Date(last).toLocaleDateString('zh-TW')}`;
+  const stale = syncing ? '最近一次成功同步已超過 30 天。' : '';
+  const strong = syncing
+    ? '雲端備份很久沒成功了'
+    : cloud && cloudMember()
+      ? '已是會員，但雲端備份未開啟'
+      : '命例只存在這台裝置';
+  const advice = syncing
+    ? '建議按下方「立即同步」，或先導出 JSON 備份。'
+    : cloud && cloudMember()
+      ? '開啟下方「啟用雲端備份／同步」就能在其他裝置取回；也可先導出 JSON。'
+      : `${isNative() ? '清除 App 資料或更換裝置都會讓命例消失' : '清除瀏覽器資料或更換裝置都會讓命例消失'}，建議導出 JSON 備份。`;
   return `
     <div class="backup-notice reveal" id="backup-notice">
       <div>
-        <strong>命例只存在這台裝置</strong>
-        <p>${label}。清除瀏覽器資料或更換裝置都會讓命例消失，建議導出 JSON 備份。</p>
+        <strong>${strong}</strong>
+        <p>${label}。${stale}${advice}</p>
       </div>
       <div class="backup-actions">
         <button class="chip-btn" type="button" data-action="export-records">${icon('download', 15)} 導出備份</button>
         <button class="chip-btn subtle" type="button" data-action="dismiss-backup">稍後提醒</button>
       </div>
     </div>`;
+}
+
+// 提示的用詞取決於會員狀態，而會員狀態是開機後才抓回來的；抓完只重算這張卡，
+// 不整頁重畫，免得正在編輯的備註被蓋掉。
+function refreshBackupNotice() {
+  const el = document.getElementById('backup-notice');
+  if (!el) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = backupNoticeHtml(state.records);
+  const next = wrap.firstElementChild;
+  if (next) el.replaceWith(next);
+  else el.remove();
 }
 
 function cloudSyncOn() {
@@ -2726,7 +2753,9 @@ function renderRecords() {
       <header class="page-head reveal">
         <p class="eyebrow"><span class="eyebrow-line"></span>命例</p>
         <h1>已存的命盤</h1>
-        <p class="page-lede">保存命例是會員功能；存下的命盤仍只寫進當前瀏覽器，清除站點數據或遷移瀏覽器記錄都會讓它們消失，請定期匯出 JSON 備份。未開通會員也能排盤、複製、列印與匯出。</p>
+        <p class="page-lede">${isNative()
+          ? '命例只保存在這台裝置，不需要帳號也不上傳。清除 App 資料或更換裝置都會讓它們消失，請定期匯出 JSON 備份。'
+          : '保存命例是會員功能；存下的命盤仍只寫進當前瀏覽器，清除站點數據或遷移瀏覽器記錄都會讓它們消失，請定期匯出 JSON 備份。未開通會員也能排盤、複製、列印與匯出。'}</p>
       </header>
       ${backupNoticeHtml(state.records)}
       ${cloudCardHtml()}
@@ -2766,7 +2795,7 @@ function renderRecords() {
         <div class="empty-state reveal">
           <span class="empty-seal">錄</span>
           <h2>還沒有存下的命盤</h2>
-          <p>起一局盤，在結果頁點「保存」，它就會出現在這裡（需會員）。也可以導入之前導出的 JSON 備份。</p>
+          <p>起一局盤，在結果頁點「保存」，它就會出現在這裡${isNative() ? '' : '（需會員）'}。也可以導入之前導出的 JSON 備份。</p>
           <a class="btn btn-primary" href="${linkFor('/')}">去排盤 ${icon('arrowRight', 16)}</a>
         </div>`}
     </div>
@@ -2798,7 +2827,7 @@ function saveRecordMeta(id) {
   record.folder = folder;
   record.updatedAt = new Date().toISOString();
   if (!persistRecords()) {
-    toast('瀏覽器存儲不可用，未能保存');
+    toast('裝置存儲不可用，未能保存');
     return;
   }
   renderRecords();
@@ -3687,6 +3716,7 @@ document.addEventListener('change', (event) => {
   if (!cloudToggle) return;
   setCloudSync(cloudToggle.checked);
   updateCloudCard();
+  refreshBackupNotice();
   if (cloudToggle.checked) syncCloud();
   else toast('已關閉雲端備份');
 });
@@ -3810,6 +3840,7 @@ const cloudCaptured = captureRedirectSession();
 if (cloudCaptured) navigate('/records');
 refreshCloudMembership().then(() => {
   updateCloudCard();
+  refreshBackupNotice();
   if (cloudMember() && cloudSyncOn()) scheduleCloudSync();
 });
 const cloudFlag = (location.hash.match(/[?&]cloud=(success|cancel)/) || [])[1];

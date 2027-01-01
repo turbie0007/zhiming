@@ -1,5 +1,5 @@
-import { ARTICLES } from './learn.js?v=20261170';
-import { esc, icon } from './ui.js?v=20261170';
+import { ARTICLES } from './learn.js?v=20261171';
+import { esc, icon } from './ui.js?v=20261171';
 
 export const BRAND = '知命';
 export const SITE_NAME = '知命 · 四柱八字排盤';
@@ -145,7 +145,7 @@ function homeMarkup({ link, today, formHtml }) {
           <ul class="hero-points">
             <li><span class="dot"></span>精確到分鐘的節氣邊界</li>
             <li><span class="dot"></span>真太陽時與子時校正</li>
-            <li><span class="dot"></span>命例只存在你的瀏覽器裏</li>
+            <li><span class="dot"></span>命例只存在你自己的裝置裏</li>
           </ul>
           ${today ? `
           <div class="today-strip">
@@ -177,7 +177,7 @@ function homeMarkup({ link, today, formHtml }) {
         <article class="feature-card">
           <span class="feature-index">叄</span>
           <h3>數據留白</h3>
-          <p>排盤不需要帳號。命例保存與雲端備份是會員功能，存下的命盤可隨時打開、刪除、匯出，或生成一枚只含出生信息的分享鏈接。</p>
+          <p>排盤不需要帳號。命盤可隨時打開、刪除、匯出，或生成一枚只含出生信息的分享鏈接；網頁版的保存與雲端備份為會員功能，手機 App 一律存在裝置本機。</p>
         </article>
       </section>
 
