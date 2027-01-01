@@ -1,9 +1,9 @@
-import { CITIES } from './data.js?v=20261169';
-import { computeChart } from './bazi.js?v=20261169';
-import { esc } from './ui.js?v=20261169';
+import { CITIES } from './data.js?v=20261170';
+import { computeChart } from './bazi.js?v=20261170';
+import { esc } from './ui.js?v=20261170';
 import {
   defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
-} from './onepage.js?v=20261169';
+} from './onepage.js?v=20261170';
 
 const SAMPLE_INPUT = {
   calendar: 'solar',

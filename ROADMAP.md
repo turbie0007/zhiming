@@ -98,7 +98,9 @@ Android 需 JDK 21；`JAVA_HOME` 必須指向 JDK Home（本機安裝為 `$HOME/
 
 **專案代號：Collection。** 狀態：scaffold 已完成並 push（63cb70d，2026-11-27），但**尚未 kick start——待使用者明確指示才啟動 provision 與上線**。在使用者下達啟動指令前，不建 Supabase／Stripe、不填 `cloud-config.js`、不部署 edge functions；線上會員功能維持關閉（`cloud-config.js` 留空）。
 
-決策（使用者拍板）：**本機儲存維持免費離線；US$20／年 會員解鎖「雲端儲存／跨裝置同步」；先只上網頁**。原生版維持免費本機、不接雲端（`cloudEnabled()` 於原生回傳 false），故暫不需 IAP、不需重新送審；日後原生接雲端才走商店內購。
+決策（使用者拍板）：**US$20／年 會員解鎖「命例保存＋雲端儲存／跨裝置同步」；先只上網頁**。原生版維持免費本機、不接雲端（`cloudEnabled()` 於原生回傳 false），故暫不需 IAP、不需重新送審；日後原生接雲端才走商店內購。
+
+- 2026-11-27 首版決策為「本機儲存維持免費離線，只擋雲端」。**2027-01-01 使用者改拍板：網頁版非會員不得保存命例**——按「保存」改為彈出會員升級卡（`#paywall`），同時擋 JSON 導入，避免留後門；既有命例仍可開啟、備註、刪除與匯出。門檻只套用在 `isHosted()`，因為 iOS／Android 沒有 IAP、買不到會員，擋掉等於手機版喪失存命例功能。排盤、複製、存圖、列印、匯出 JSON 維持免費。首版決策文字保留於此作為演進紀錄。
 
 架構（前端維持 GitHub Pages／自訂網域）：
 - **Supabase**：Auth（Email magic link）＋Postgres＋RLS。`supabase/migrations/0001_init.sql` 建 `memberships`（僅伺服器 webhook 可寫、本人可讀）與 `cloud_records`（本人可讀；insert/update/delete 需 `is_active_member()`，於 RLS 執法，非只前端）。

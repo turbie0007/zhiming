@@ -1,31 +1,31 @@
 import {
   STEMS, BRANCHES, ELEMENT_LABEL, ANIMALS, CITIES, JIE_MAP,
   LUNAR_DAYS, GENDER_LABEL, CLIMATE,
-} from './data.js?v=20261169';
+} from './data.js?v=20261170';
 import {
   computeChart, todayOverview, beijingNowParts, elementOfStem, elementOfBranch,
   analyzeInteractions, interactionSummary, periodTable, hourPeriod,
-} from './bazi.js?v=20261169';
+} from './bazi.js?v=20261170';
 import {
   defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
-} from './onepage.js?v=20261169';
+} from './onepage.js?v=20261170';
 import {
   lunarMonthList, lunarToSolar, solarToLunar, formatLunar, lunarYearLabel, formatDate,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261169';
+} from './astro.js?v=20261170';
 import {
   isNative, haptic, shareNative, notificationPermission,
   requestNotificationPermission, scheduleNotifications, cancelNotifications, syncStatusBar,
-} from './native.js?v=20261169';
-import { ARTICLES } from './learn.js?v=20261169';
-import { GLOSSARY } from './glossary.js?v=20261169';
-import { esc, icon } from './ui.js?v=20261169';
-import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261169';
+} from './native.js?v=20261170';
+import { ARTICLES } from './learn.js?v=20261170';
+import { GLOSSARY } from './glossary.js?v=20261170';
+import { esc, icon } from './ui.js?v=20261170';
+import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261170';
 import {
   cloudEnabled, membershipActive, captureRedirectSession, currentUser,
   signInWithEmail, signOut, fetchMembership, pullRecords, pushRecords, mergeRecords, invokeBilling,
   pendingDeletes, markDeleted, clearDeleted, tombstoneRow,
-} from './cloud.js?v=20261169';
+} from './cloud.js?v=20261170';
 
 const STORAGE = {
   records: 'zhiming.records.v3',
@@ -550,6 +550,7 @@ function setAppHead(title, description) {
 function route(options = {}) {
   const path = currentPath();
   closeTerm();
+  closePaywall();
   updateNav(path);
   window.scrollTo({ top: 0 });
   const page = HEAD_BY_PATH.get(path);
@@ -686,7 +687,7 @@ function renderForm() {
       <button class="btn btn-primary form-submit" type="submit">
         <span>排盤 · 觀象</span>${icon('arrowRight', 18)}
       </button>
-      <p class="form-privacy">${icon('compass', 14)} 所有計算與保存均在瀏覽器本地完成</p>
+      <p class="form-privacy">${icon('compass', 14)} 排盤計算全程在瀏覽器本地完成</p>
     </form>
   `;
 }
@@ -2429,13 +2430,56 @@ function cloudPerksHtml() {
   const perks = [
     ['命例備份到雲端', '清除瀏覽器資料、換電腦或重灌系統之後，仍能取回全部命盤。'],
     ['跨裝置繼續使用', '在任何裝置的網頁版登入同一帳號，自動以最後編輯的版本合併。'],
-    ['本機功能不受影響', '本機儲存、匯出 JSON 永久免費；會員只負責備份與同步，可隨時關閉上傳。'],
+    ['計算與匯出永遠免費', '排盤、複製、存圖、列印與匯出 JSON 不需要帳號；會員負責保存命例與跨裝置同步。'],
   ];
   return `
     <div class="cloud-perks">
       <p class="cloud-price">知命會員<b>US$20／年</b><span>約每月 US$1.7 · 可隨時取消</span></p>
       <ul>${perks.map(([title, note]) => `<li>${icon('check', 14)}<div><b>${title}</b><span>${note}</span></div></li>`).join('')}</ul>
     </div>`;
+}
+
+// 網頁版把「保存命例」收進會員權限；原生沒有接 IAP、也買不到會員，故只擋 isHosted()。
+function saveGated() {
+  return isHosted() && cloudEnabled() && !cloudMember();
+}
+
+// 會員狀態是開機後才非同步抓回來的，還沒落地的瞬間不能判定成非會員，否則已付費的使用者會被擋。
+async function ensureMembershipLoaded() {
+  if (isHosted() && cloudEnabled() && currentUser() && !state.cloud.loaded) await refreshCloudMembership();
+}
+
+let paywallAnchor = null;
+
+function openPaywall() {
+  const el = document.getElementById('paywall');
+  if (!el || !el.hidden) return;
+  const signedIn = !!currentUser();
+  el.innerHTML = `
+    <div class="paywall-card" role="dialog" aria-modal="true" aria-labelledby="paywall-title" tabindex="-1">
+      <button class="paywall-close" type="button" data-action="paywall-close" aria-label="關閉">${icon('x', 14)}</button>
+      <h3 id="paywall-title">${icon('spark', 16)} 保存命例是會員功能</h3>
+      <p class="paywall-lede">開通知命會員就能把這張命盤存進命例，並備份到雲端、在其他裝置取回。</p>
+      ${cloudPerksHtml()}
+      <div class="paywall-actions">
+        ${signedIn
+          ? `<button class="chip-btn" type="button" data-action="cloud-upgrade">${icon('spark', 15)} 升級會員 US$20／年</button>`
+          : `<button class="chip-btn" type="button" data-action="paywall-signin">${icon('arrowRight', 15)} 開通會員</button>`}
+        <button class="chip-btn subtle" type="button" data-action="paywall-close">先繼續排盤</button>
+      </div>
+    </div>`;
+  paywallAnchor = document.activeElement;
+  el.hidden = false;
+  el.querySelector('.paywall-card').focus({ preventScroll: true });
+}
+
+function closePaywall(restoreFocus = false) {
+  const el = document.getElementById('paywall');
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  el.innerHTML = '';
+  if (restoreFocus) paywallAnchor?.focus({ preventScroll: true });
+  paywallAnchor = null;
 }
 
 function cloudCardHtml() {
@@ -2448,7 +2492,7 @@ function cloudCardHtml() {
   let body;
   if (!user) {
     body = `
-      <p class="cloud-lede">命例預設只存在這台裝置的瀏覽器裡。開通會員即可備份到雲端，並在其他裝置的網頁版取回。</p>
+      <p class="cloud-lede">排盤不需要帳號，但保存命例與備份到雲端是會員功能。開通後，命盤可在任何裝置的網頁版取回。</p>
       ${cloudPerksHtml()}
       <form class="cloud-signin" id="cloud-signin">
         <label class="cloud-field"><span>Email</span>
@@ -2456,10 +2500,10 @@ function cloudCardHtml() {
         </label>
         <button class="chip-btn" type="button" data-action="cloud-signin">${icon('arrowRight', 15)} 寄送登入連結</button>
       </form>
-      <p class="cloud-note">以 Email magic link 登入／註冊，無需密碼。開通會員後即可備份。詳見<a href="${linkFor('/privacy')}">隱私政策</a>。</p>`;
+      <p class="cloud-note">以 Email magic link 登入／註冊，無需密碼。開通會員後即可保存命例與備份。詳見<a href="${linkFor('/privacy')}">隱私政策</a>。</p>`;
   } else if (!member) {
     body = `
-      <p class="cloud-lede">已登入 <b>${esc(user.email || '')}</b>。開通會員即可啟用雲端備份與跨裝置同步。</p>
+      <p class="cloud-lede">已登入 <b>${esc(user.email || '')}</b>。開通會員即可保存命例、備份到雲端與跨裝置同步。</p>
       ${cloudPerksHtml()}
       <div class="cloud-actions">
         <button class="chip-btn" type="button" data-action="cloud-upgrade">${icon('spark', 15)} 升級會員 US$20／年</button>
@@ -2682,7 +2726,7 @@ function renderRecords() {
       <header class="page-head reveal">
         <p class="eyebrow"><span class="eyebrow-line"></span>命例</p>
         <h1>已存的命盤</h1>
-        <p class="page-lede">命例預設只保存在當前瀏覽器中。清除站點數據或將瀏覽器記錄遷移，都會讓它們消失；可隨時導出 JSON 備份，或自選雲端會員備份到雲端。</p>
+        <p class="page-lede">保存命例是會員功能；存下的命盤仍只寫進當前瀏覽器，清除站點數據或遷移瀏覽器記錄都會讓它們消失，請定期匯出 JSON 備份。未開通會員也能排盤、複製、列印與匯出。</p>
       </header>
       ${backupNoticeHtml(state.records)}
       ${cloudCardHtml()}
@@ -2722,7 +2766,7 @@ function renderRecords() {
         <div class="empty-state reveal">
           <span class="empty-seal">錄</span>
           <h2>還沒有存下的命盤</h2>
-          <p>起一局盤，在結果頁點「保存」，它就會出現在這裡。也可以導入之前導出的 JSON 備份。</p>
+          <p>起一局盤，在結果頁點「保存」，它就會出現在這裡（需會員）。也可以導入之前導出的 JSON 備份。</p>
           <a class="btn btn-primary" href="${linkFor('/')}">去排盤 ${icon('arrowRight', 16)}</a>
         </div>`}
     </div>
@@ -2967,6 +3011,11 @@ function normalizeImportedInput(raw) {
 }
 
 async function importRecords(file) {
+  await ensureMembershipLoaded();
+  if (saveGated()) {
+    openPaywall();
+    return;
+  }
   let parsed;
   try {
     parsed = JSON.parse(await file.text());
@@ -3188,8 +3237,13 @@ function chartToText(chart, options = {}) {
   return lines.join('\n');
 }
 
-function saveCurrent() {
+async function saveCurrent() {
   if (!state.chart) return;
+  await ensureMembershipLoaded();
+  if (saveGated()) {
+    openPaywall();
+    return;
+  }
   const input = state.chart.input;
   const id = inputSignature(input);
   state.records = loadRecords();
@@ -3524,7 +3578,13 @@ function handleAction(action, target) {
       break;
     }
     case 'cloud-signin': cloudSignIn(); break;
-    case 'cloud-upgrade': cloudUpgrade(); break;
+    case 'cloud-upgrade': closePaywall(); cloudUpgrade(); break;
+    case 'paywall-close': closePaywall(true); break;
+    case 'paywall-signin':
+      closePaywall();
+      location.hash = '#/records';
+      setTimeout(() => document.querySelector('#cloud-signin input[name="email"]')?.focus(), 60);
+      break;
     case 'cloud-portal': cloudPortal(); break;
     case 'cloud-signout': cloudSignOut(); break;
     case 'cloud-sync': syncCloud(); break;
@@ -3632,6 +3692,8 @@ document.addEventListener('change', (event) => {
 });
 
 document.addEventListener('click', (event) => {
+  // 開牆的那次點擊不能同時被當成「點遮罩」，否則同一 event 會立即把牆關掉。
+  const paywallOpenAtStart = !document.getElementById('paywall')?.hidden;
   const skipLink = event.target.closest('.skip-link');
   if (skipLink) {
     event.preventDefault();
@@ -3657,6 +3719,15 @@ document.addEventListener('click', (event) => {
   if (actionEl) {
     if (actionEl.dataset.action === 'delete-record') event.stopPropagation();
     handleAction(actionEl.dataset.action, actionEl);
+  }
+  // 會員牆開著時，卡內按鈕已在上面派發完畢，其餘點擊一律吞掉：點遮罩關閉，點別處不觸發底層互動。
+  const paywallEl = document.getElementById('paywall');
+  if (paywallOpenAtStart && paywallEl && !paywallEl.hidden) {
+    if (!event.target.closest('.paywall-card')) {
+      event.preventDefault();
+      closePaywall();
+    }
+    return;
   }
   const luckEl = event.target.closest('[data-luck-index]');
   if (luckEl) {
@@ -3708,7 +3779,13 @@ window.addEventListener('hashchange', () => route({ focus: true }));
 window.addEventListener('popstate', () => route({ focus: true }));
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !document.getElementById('term-pop')?.hidden) {
+  if (event.key !== 'Escape') return;
+  if (!document.getElementById('paywall')?.hidden) {
+    event.preventDefault();
+    closePaywall(true);
+    return;
+  }
+  if (!document.getElementById('term-pop')?.hidden) {
     event.preventDefault();
     closeTerm(true);
   }
