@@ -19,6 +19,9 @@ Deno.serve(async (req) => {
   const session = await stripeClient().billingPortal.sessions.create({
     customer: membership.stripe_customer_id,
     return_url: `${siteUrl}/#/records`,
+    // 入口頁面的語系獨立於 Checkout，不帶就跟著瀏覽器走；只有 locale 這個參數被接受，
+    // language／default_language 會回 parameter_unknown。
+    locale: 'zh-TW',
   });
 
   return json({ url: session.url });

@@ -1,7 +1,7 @@
 // 雲端會員與命例同步客戶端：以純 fetch 呼叫 Supabase GoTrue／PostgREST，
 // 不引入 SDK，維持靜態 ES modules 與離線原則（未 opted-in 或原生版完全不載入網路）。
-import { CLOUD_CONFIG } from './cloud-config.js?v=20261167';
-import { isNative } from './native.js?v=20261167';
+import { CLOUD_CONFIG } from './cloud-config.js?v=20261169';
+import { isNative } from './native.js?v=20261169';
 
 const SESSION_KEY = 'zhiming.cloud.session.v1';
 
@@ -13,6 +13,46 @@ export function membershipActive(membership, now = Date.now()) {
   if (!membership || membership.status !== 'active') return false;
   const end = Date.parse(membership.current_period_end || '');
   return Number.isFinite(end) && end > now;
+}
+
+// 尚未送達的刪除帳本 { recordId: ISO }。少了它，推送失敗的本機刪除會在
+// 下一次 pull 時被雲端那份舊列還原，使用者刪掉的命例又自己回來。
+const PENDING_DELETE_KEY = 'zhiming.cloudPendingDeletes.v1';
+
+export function pendingDeletes() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PENDING_DELETE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function tombstoneRow(recordId, at = new Date().toISOString()) {
+  return { record_id: recordId, payload: {}, updated_at: at, deleted: true };
+}
+
+export function markDeleted(recordId) {
+  const ledger = pendingDeletes();
+  const at = new Date().toISOString();
+  ledger[recordId] = at;
+  try {
+    localStorage.setItem(PENDING_DELETE_KEY, JSON.stringify(ledger));
+  } catch {
+    // storage may be unavailable
+  }
+  return at;
+}
+
+export function clearDeleted(ids) {
+  if (!ids.length) return;
+  const ledger = pendingDeletes();
+  for (const id of ids) delete ledger[id];
+  try {
+    localStorage.setItem(PENDING_DELETE_KEY, JSON.stringify(ledger));
+  } catch {
+    // storage may be unavailable
+  }
 }
 
 function loadSession() {
@@ -223,7 +263,8 @@ export async function pushRecords(rows) {
 
 // 純函數：本機與雲端以 updatedAt（fallback createdAt）last-write-wins 合併。
 // 回傳合併後本機清單與需上傳的列（不含 user_id，由 pushRecords 補）。
-export function mergeRecords(local, remote) {
+// deletedLedger 是尚未送達的刪除帳本：帳本裡的 id 一律不被雲端舊列還原。
+export function mergeRecords(local, remote, deletedLedger = {}) {
   const localTime = (r) => Date.parse(r.updatedAt || r.createdAt || '') || 0;
   const remoteTime = (row) => Date.parse(row.updated_at || '') || 0;
   const byId = new Map(local.map((r) => [r.id, r]));
@@ -233,6 +274,8 @@ export function mergeRecords(local, remote) {
       if (mine && localTime(mine) <= remoteTime(row)) byId.delete(row.record_id);
       continue;
     }
+    const pendingAt = Date.parse(deletedLedger[row.record_id] || '') || 0;
+    if (pendingAt && remoteTime(row) <= pendingAt) continue;
     if (!mine || remoteTime(row) > localTime(mine)) {
       byId.set(row.record_id, { ...row.payload, id: row.record_id });
     }

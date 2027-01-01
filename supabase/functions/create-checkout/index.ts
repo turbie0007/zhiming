@@ -41,6 +41,8 @@ Deno.serve(async (req) => {
     allow_promotion_codes: true,
     success_url: `${siteUrl}/#/records?cloud=success`,
     cancel_url: `${siteUrl}/#/records?cloud=cancel`,
+    // 不指定就跟著瀏覽器語系走，繁中使用者會拿到簡體介面；zh-Hant／zh-CN 都不是合法值。
+    locale: 'zh-TW',
     subscription_data: { metadata: { supabase_user_id: user.id } },
   });
 

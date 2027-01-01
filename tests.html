@@ -265,8 +265,8 @@
   </main>
 
   <script type="module">
-    import { computeChart, interactionSummary } from './assets/js/bazi.js?v=20261167';
-    import { membershipActive, mergeRecords } from './assets/js/cloud.js?v=20261167';
+    import { computeChart, interactionSummary } from './assets/js/bazi.js?v=20261169';
+    import { membershipActive, mergeRecords } from './assets/js/cloud.js?v=20261169';
 
     const BASE = { gender: 'male', city: '北京', lateZi: true, trueSolar: false };
     const gz = (p) => (p ? `${p.stemChar}${p.branchChar}` : '—');
@@ -545,6 +545,26 @@
           };
         },
         expect: { a: 'remoteA', b: 'localB', c已刪: 'true', 上傳: 'b' },
+      },
+      {
+        title: '雲端同步：未送達的刪除不被雲端舊列還原',
+        note: 'deletedLedger 帶本機刪除時間：remote 較舊則不還原（a）；remote 較新仍依 last-write-wins 放行（b）；不在帳本的 id 照常同步（c）。',
+        run: () => {
+          const remote = [
+            { record_id: 'a', payload: { note: 'remoteA' }, updated_at: '2026-02-01T00:00:00Z', deleted: false },
+            { record_id: 'b', payload: { note: 'remoteB' }, updated_at: '2026-04-01T00:00:00Z', deleted: false },
+            { record_id: 'c', payload: { note: 'remoteC' }, updated_at: '2026-02-01T00:00:00Z', deleted: false },
+          ];
+          const ledger = { a: '2026-03-01T00:00:00Z', b: '2026-03-01T00:00:00Z' };
+          const ids = (r) => r.merged.map((x) => x.id).join(',');
+          const unguarded = mergeRecords([], remote);
+          return {
+            有帳本: ids(mergeRecords([], remote, ledger)),
+            無帳本: ids(unguarded),
+            預設不變: String(ids(mergeRecords([], remote, {})) === ids(unguarded)),
+          };
+        },
+        expect: { 有帳本: 'b,c', 無帳本: 'a,b,c', 預設不變: 'true' },
       },
       {
         title: '神煞完整化：戊戌日魁罡＋年月吉煞',

@@ -1,30 +1,31 @@
 import {
   STEMS, BRANCHES, ELEMENT_LABEL, ANIMALS, CITIES, JIE_MAP,
   LUNAR_DAYS, GENDER_LABEL, CLIMATE,
-} from './data.js?v=20261167';
+} from './data.js?v=20261169';
 import {
   computeChart, todayOverview, beijingNowParts, elementOfStem, elementOfBranch,
   analyzeInteractions, interactionSummary, periodTable, hourPeriod,
-} from './bazi.js?v=20261167';
+} from './bazi.js?v=20261169';
 import {
   defaultOnePageSel, resolveOnePage, shiftOnePage, onePageMarkup, centerOnePageDay,
-} from './onepage.js?v=20261167';
+} from './onepage.js?v=20261169';
 import {
   lunarMonthList, lunarToSolar, solarToLunar, formatLunar, lunarYearLabel, formatDate,
   getSolarTermTs, getSolarTermName,
-} from './astro.js?v=20261167';
+} from './astro.js?v=20261169';
 import {
   isNative, haptic, shareNative, notificationPermission,
   requestNotificationPermission, scheduleNotifications, cancelNotifications, syncStatusBar,
-} from './native.js?v=20261167';
-import { ARTICLES } from './learn.js?v=20261167';
-import { GLOSSARY } from './glossary.js?v=20261167';
-import { esc, icon } from './ui.js?v=20261167';
-import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261167';
+} from './native.js?v=20261169';
+import { ARTICLES } from './learn.js?v=20261169';
+import { GLOSSARY } from './glossary.js?v=20261169';
+import { esc, icon } from './ui.js?v=20261169';
+import { BRAND, PAGES, articlePath, notFoundMarkup } from './pages.js?v=20261169';
 import {
   cloudEnabled, membershipActive, captureRedirectSession, currentUser,
   signInWithEmail, signOut, fetchMembership, pullRecords, pushRecords, mergeRecords, invokeBilling,
-} from './cloud.js?v=20261167';
+  pendingDeletes, markDeleted, clearDeleted, tombstoneRow,
+} from './cloud.js?v=20261169';
 
 const STORAGE = {
   records: 'zhiming.records.v3',
@@ -2466,7 +2467,7 @@ function cloudCardHtml() {
       </div>`;
   } else {
     body = `
-      <p class="cloud-lede">會員有效至 <b>${esc(endText)}</b>。雲端備份需你同意後才上傳；可隨時關閉。</p>
+      <p class="cloud-lede">已登入 <b>${esc(user.email || '')}</b>・會員有效至 <b>${esc(endText)}</b>。雲端備份需你同意後才上傳；可隨時關閉。</p>
       <div class="cloud-actions">
         <label class="cloud-toggle"><input type="checkbox" data-action="cloud-toggle" ${sync ? 'checked' : ''}> 啟用雲端備份／同步</label>
         <button class="chip-btn subtle" type="button" data-action="cloud-sync" ${sync ? '' : 'disabled'}>立即同步</button>
@@ -2502,8 +2503,13 @@ async function syncCloud({ silent = false } = {}) {
       since = null;
     }
     const remote = await pullRecords(since);
-    const { merged, toPush } = mergeRecords(state.records, remote);
-    if (toPush.length) await pushRecords(toPush);
+    const ledger = pendingDeletes();
+    const { merged, toPush } = mergeRecords(state.records, remote, ledger);
+    // 未送達的刪除一併補推；推送成功才清帳本，失敗就留到下一次同步。
+    const tombstones = Object.entries(ledger).map(([id, at]) => tombstoneRow(id, at));
+    const rows = [...toPush, ...tombstones];
+    if (rows.length) await pushRecords(rows);
+    if (tombstones.length) clearDeleted(Object.keys(ledger));
     state.records = merged;
     persistRecords();
     try {
@@ -3454,8 +3460,9 @@ function deleteRecord(id, button) {
   if (button?.dataset.confirm === '1') {
     state.records = state.records.filter((r) => r.id !== id);
     persistRecords();
+    const deletedAt = markDeleted(id);
     if (cloudSyncOn() && cloudMember()) {
-      pushRecords([{ record_id: id, payload: {}, updated_at: new Date().toISOString(), deleted: true }]).catch(() => {});
+      pushRecords([tombstoneRow(id, deletedAt)]).then(() => clearDeleted([id])).catch(() => {});
     }
     renderRecords();
     toast('命例已刪除');
@@ -3598,6 +3605,13 @@ function handleAction(action, target) {
         break;
       }
       state.recordSelection = [];
+      for (const id of ids) markDeleted(id);
+      if (cloudSyncOn() && cloudMember()) {
+        const ledger = pendingDeletes();
+        pushRecords([...ids].map((id) => tombstoneRow(id, ledger[id])))
+          .then(() => clearDeleted([...ids]))
+          .catch(() => {});
+      }
       renderRecords();
       toast(`已刪除 ${ids.size} 張命例`);
       break;
