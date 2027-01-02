@@ -73,15 +73,18 @@ async function main() {
     contactEmail: listing.pending.supportEmail,
     demoAccountRequired: false,
     notes,
-    ...(lastName ? { contactLastName: lastName } : {}),
-    ...(phone ? { contactPhone: phone } : {}),
+    // Re-running without the flags keeps the contact already stored in App Store Connect instead of clearing it.
+    ...(lastName || have.contactLastName ? { contactLastName: lastName || have.contactLastName } : {}),
+    ...(phone || have.contactPhone ? { contactPhone: phone || have.contactPhone } : {}),
   };
-  console.log(`  review contact: ${have.contactEmail || 'none'} → Andirew ${lastName || '(姓氏未提供)'} <${review.contactEmail}>`);
+  console.log(`  review contact: ${have.contactEmail || 'none'} → Andirew ${lastName || have.contactLastName || '(姓氏未提供)'} <${review.contactEmail}>`);
   console.log(`  review notes: ${have.notes ? `${[...have.notes].length} chars already set` : 'none'} → ${[...notes].length} chars/${Buffer.byteLength(notes, 'utf8')} bytes`);
+  const shown = review.contactPhone;
+  console.log(`  review phone: ${shown ? `${shown.slice(0, 3)}${'•'.repeat(Math.max(shown.length - 5, 0))}${shown.slice(-2)}` : '(未提供)'}`);
 
   if (!apply) {
     console.log('\nDry run only — nothing was written. Re-run with --apply to push these values.');
-    if (!(lastName && phone)) console.log('App Review needs both --review-last <surname> and --review-phone +<country><number> before the record can be created.');
+    if (!existing.data && !(lastName && phone)) console.log('App Review needs both --review-last <surname> and --review-phone +<country><number> before the record can be created.');
     return;
   }
 

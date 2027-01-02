@@ -3,7 +3,7 @@
 更新日期：2027-01-02
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
 現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
-上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**尚未建立**：Apple 建立紀錄時**姓氏與電話都要**（`contactPhone` 缺失回 `ENTITY_ERROR.ATTRIBUTE.REQUIRED`），故須 `npm run asc:fill -- --review-last Lim --review-phone +<國碼><號碼> --apply`；兩者缺一時腳本略過這一步、不影響其他欄位。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。`npm run asc:setup`（加 `--apply`）寫 Secondary Category、年齡問卷與兩個 locale 的 Privacy Policy URL（三者皆已於 2027-01-02 寫入）。**App Privacy 申報與 Add for Review 這兩步沒有可用 API**，見下一行核對結果。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
+上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**已於 2027-01-02 建立**（`npm run asc:fill -- --review-last Lim --review-phone "<+國碼 號碼>" --apply`；電話由使用者另行提供、**不寫進 repo**，讀回確認 `Andirew Lim／vapourware@hotmail.com／+60…`、`demoAccountRequired=false`、notes 686 字）。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。`npm run asc:setup`（加 `--apply`）寫 Secondary Category、年齡問卷與兩個 locale 的 Privacy Policy URL（三者皆已於 2027-01-02 寫入）。**App Privacy 申報與 Add for Review 這兩步沒有可用 API**，見下一行核對結果。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
 2027-01-02 以 App Manager 金鑰重讀 API，更正前一版的判斷並補上實測邊界：
 1. **Primary Language 已經是 `zh-Hant`**（`GET /v1/apps/{id}` 的 `primaryLocale`＝`zh-Hant`），不用改；`Content Rights` 已是 `DOES_NOT_USE_THIRD_PARTY_CONTENT`、`Made for Kids` false。名稱為空的判斷也錯了——名稱／副標題在 `appInfoLocalizations`，兩邊都已是「知命－八字排盤／觀四柱五行，循節氣讀懂命盤」；`en-US` 的版本欄位仍全空（不影響送審，因為主要語言是繁中）。
 2. **年齡問卷可用 API 填**（App Manager 角色可寫）：`npm run asc:setup -- --apply` 已把 26 題全答「無」並寫入成功（讀回 26/26 answered、0 non-"no"）。注意規格：`advertising／datingAndRelationships／gambling／healthOrWellnessTopics／lootBox／messagingAndChat／parentalControls／ageAssurance／sharedLocation／socialMedia／socialMediaAgeRestricted／unrestrictedWebAccess／userGeneratedContent` 是 **boolean**，其餘（暴力、性、髒話、賭博模擬、槍械、醫療、酒精、恐怖、競賽等）是 **`NONE`／`INFREQUENT_OR_MILD`／`FREQUENT_OR_INTENSE` 字串**，而且一次 PATCH 必須把所有題一起送，否則回 `ENTITY_ERROR.ATTRIBUTE.REQUIRED`。
@@ -92,9 +92,9 @@
 
 | 欄位 | 答案 |
 | --- | --- |
-| Sign-in required | **否**（無帳號、無需測試帳號） |
-| Contact（姓名／Email／電話） | Andirew Lim／vapourware@hotmail.com／**電話必填**（`+`＋國碼，例 `+886 912 345 678`）。2027-01-02 實測：`POST /v1/appStoreReviewDetails` 少了電話回 `ENTITY_ERROR.ATTRIBUTE.REQUIRED: You must provide a value for the attribute 'contactPhone'`，姓氏反而不是擋點；格式不對則回「The phone number must be in a valid format. Preface the phone number with '+'」。使用者尚未提供電話，故審查紀錄仍未建立（不得代填虛設號碼）。Andirew 為使用者品牌拼字（與 TikTok @andirew66 一致），非誤字 |
-| Notes | 貼下列合并文字 |
+| Sign-in required | **否**（無帳號、無需測試帳號）——✅ 已寫入 `demoAccountRequired=false` |
+| Contact（姓名／Email／電話） | Andirew Lim／vapourware@hotmail.com／電話由使用者於 2027-01-02 提供並已寫入（**號碼不入 repo、不入記憶**）。2027-01-02 實測：`POST /v1/appStoreReviewDetails` 少了電話回 `ENTITY_ERROR.ATTRIBUTE.REQUIRED: You must provide a value for the attribute 'contactPhone'`，姓氏反而不是擋點；格式不對則回「The phone number must be in a valid format. Preface the phone number with '+'」。Andirew 為使用者品牌拼字（與 TikTok @andirew66 一致），非誤字 |
+| Notes | ✅ 已由同一指令寫入（686 字／1801 bytes，<4000），內容即下方文字 |
 
 **Notes**（listing 測試指引＋4.2 原生功能說明，<4000 bytes）：
 
@@ -129,7 +129,7 @@
 
 1. **supportEmail**：vapourware@hotmail.com
 2. **supportUrl**：https://www.myzhiming.com/about（/about 聯絡區塊已加該信箱；push 部署後生效）
-3. **審查聯絡人**：Andirew Lim／vapourware@hotmail.com（2027-01-02 使用者補上姓氏 Lim；**電話仍未提供**——Apple 建立 App Review 紀錄要 `contactLastName` ＋ `contactPhone`（`+`＋國碼）兩者，故 `asc:fill` 需 `--review-last Lim --review-phone +…`。Andirew 為品牌拼字，非誤字）
+3. **審查聯絡人**：Andirew Lim／vapourware@hotmail.com／電話（2027-01-02 使用者補上姓氏與電話，紀錄已用 `asc:fill --apply` 寫入 ASC；**電話屬個人資料，只存在 App Store Connect，不寫進本 repo 與記憶**）。Andirew 為品牌拼字，非誤字
 4. **Copyright**：2026 Wang Jen Lim
 5. **商店名稱**：知命－八字排盤（ASC 與 listing 已統一）
 
@@ -138,7 +138,7 @@
 1. **App Information** → **全部完成**：Privacy Policy URL（兩個 locale）、Primary Language、名稱／副標題、Content Rights、Primary／Secondary Category、年齡問卷（類別／問卷／Privacy URL 由 `asc:setup --apply` 寫入）。網頁端只剩載入頁面確認分級顯示 4+。
 2. **Pricing and Availability** → Free；availability 全選後取消 China mainland。
 3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright 已由 `npm run asc:fill -- --apply` 寫入；截圖 12 張已由 `npm run asc:shots -- --apply` 上傳掛版並排好順序。網頁端這一段只剩複查（Build 已掛 1.0.0 (3)，不要動）。
-4. **版本頁下方 App Review Information** → **差一組電話**：姓氏已定為 Lim，`npm run asc:fill -- --review-last Lim --review-phone +<國碼><號碼> --apply` 就能一次寫入 Sign-in 關閉／Andirew Lim／支援信箱／Notes 全文（缺任一項腳本略過這一步，其餘欄位照常寫）。**待使用者提供電話**，不得代填。
+4. **版本頁下方 App Review Information** → ✅ **已全部由 API 寫入**（2027-01-02 `npm run asc:fill -- --review-last Lim --review-phone "<號碼>" --apply`）：`demoAccountRequired=false`、Andirew Lim／支援信箱／電話、Notes 全文。網頁端開到該區確認即可（電話在本檔不留存）。
 5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。**這一步沒有 API**（見開頭第 3 點），只能網頁點。
 6. 右上角 **Add for Review** → 選版本 1.0 → 合規問卷逐項 Yes → 送出後 `npm run asc:status` 應顯示 `WAITING_FOR_REVIEW`。**這一步也只能網頁點**（開頭第 5 點：`POST /v1/appStoreVersionSubmissions` 回不允許 CREATE）。
 7. TestFlight 內部測試裝實機 QA（小工具、通知、分享）可與 1–6 並行，送審前完成即可。
