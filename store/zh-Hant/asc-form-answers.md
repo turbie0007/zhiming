@@ -1,8 +1,9 @@
 # App Store Connect 表單答案對照（iOS 1.0.0 build 3）
 
-更新日期：2027-01-01
+更新日期：2027-01-02
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
-現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`、build 1.0.0 (3) 已在本機 Archive（`artifacts/ios/2027-01-01T08-09-09-073Z-signed/`，並複製至 `~/Library/Developer/Xcode/Archives/2027-01-01/Zhiming-build3.xcarchive`），**尚未上傳**；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本。
+現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
+上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
 用法：照下列欄位貼值；標「待決」者需使用者提供，不得代填虛構聯絡方式。
 
 > 名稱已统一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
@@ -36,7 +37,7 @@
 | Marketing URL（選填） | https://www.myzhiming.com/ |
 | Copyright | 2026 Wang Jen Lim（Apple 自動加 ©） |
 | What's New | 留空（首版不適用） |
-| Build | 選 1.0.0 (3)（上傳並完成 TestFlight 處理後可選；舊 build 2 的網頁資產已過期，不要選） |
+| Build | **已於 2027-01-02 13:14 掛好 1.0.0 (3)**（`npm run asc:status` 顯示 `build attached: 3`；舊 build 2 的網頁資產已過期，不要改選它） |
 | App Preview | 不上傳（選填） |
 
 **Description**（純文字、661 字，直接貼）：
