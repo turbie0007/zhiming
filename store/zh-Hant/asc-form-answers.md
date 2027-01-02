@@ -2,7 +2,7 @@
 
 更新日期：2027-01-02
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
-現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
+現況：**2027-01-02 22:20 已送出審查**，`npm run asc:status` 讀回 `appVersionState=WAITING_FOR_REVIEW`、`releaseType=AFTER_APPROVAL`（核准即自動上架，不必再按釋放）；送審前所有欄位皆由 CLI／網頁完成，詳見第七節。ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
 上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**已於 2027-01-02 建立**（`npm run asc:fill -- --review-last Lim --review-phone "<+國碼 號碼>" --apply`；電話由使用者另行提供、**不寫進 repo**，讀回確認 `Andirew Lim／vapourware@hotmail.com／+60…`、`demoAccountRequired=false`、notes 686 字）。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。`npm run asc:setup`（加 `--apply`）寫 Secondary Category、年齡問卷與兩個 locale 的 Privacy Policy URL（三者皆已於 2027-01-02 寫入）。**App Privacy 申報與 Add for Review 這兩步沒有可用 API**，見下一行核對結果。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
 2027-01-02 以 App Manager 金鑰重讀 API，更正前一版的判斷並補上實測邊界：
 1. **Primary Language 已經是 `zh-Hant`**（`GET /v1/apps/{id}` 的 `primaryLocale`＝`zh-Hant`），不用改；`Content Rights` 已是 `DOES_NOT_USE_THIRD_PARTY_CONTENT`、`Made for Kids` false。名稱為空的判斷也錯了——名稱／副標題在 `appInfoLocalizations`，兩邊都已是「知命－八字排盤／觀四柱五行，循節氣讀懂命盤」；`en-US` 的版本欄位仍全空（不影響送審，因為主要語言是繁中）。
@@ -30,9 +30,11 @@
 
 ## 二、Pricing and Availability
 
-- Price：**Free**。
-- Availability：全選後**取消中國 mainland**（跳過 Security Assessment 與 AIGC 兩項申報）；繁中市場至少含 TW／HK／MO。
-- Pre-order：不啟用。
+- Price：**Free**。✅ 2027-01-02 已設：base United States (USD)、$0.00 全區（175 個 region 皆 0）、Tax Category＝App Store software。
+- Availability：全選後**取消中國 mainland**（跳過 Security Assessment 與 AIGC 兩項申報）；繁中市場至少含 TW／HK／MO。✅ 2027-01-02 已設 **174 個 region**：China mainland＝Not Available，Taiwan／Hong Kong／Macau＝Available on App Release。
+- Pre-order：不啟用。✅ 未啟用（頁面仍有「Set Up Pre-Order」連結，不點即可）。
+- Apple Silicon Mac：預設「Automatic (macOS 12.0)」；Vision Pro 未特別設定。
+- ⚠️ 這整節**沒有 API**：`/v1/apps/{id}/prices`、`/appAvailabilities`、`/availableTerritories` 全回 404 PATH_ERROR，只能網頁操作（路徑 `/apps/6840329396/distribution/pricing`；價格與availability 各自有向导，最後按頁面 **Save**）。
 
 ## 三、Distribution → iOS App Version 1.0
 
@@ -114,7 +116,7 @@
 
 ## 五、Trust & Safety
 
-**App Privacy**：
+**App Privacy**：✅ **2027-01-02 已 Publish**（網頁 `/apps/6840329396/distribution/privacy`：Get Started →「No, we do not collect data from this app」→ Save → Publish；頁面顯示「Published … by Lim Wang Jen」、Product Page Preview＝**Data Not Collected**）。
 1. 資料收集：**否，我們不會從此 App 收集資料**。
 2. 追蹤：**否**（無追蹤網域；`NSPrivacyTracking=false`）。
 3. 資料類型逐項：不適用、免填。
@@ -136,10 +138,11 @@
 ## 七、填完後順序
 
 1. **App Information** → **全部完成**：Privacy Policy URL（兩個 locale）、Primary Language、名稱／副標題、Content Rights、Primary／Secondary Category、年齡問卷（類別／問卷／Privacy URL 由 `asc:setup --apply` 寫入）。網頁端只剩載入頁面確認分級顯示 4+。
-2. **Pricing and Availability** → Free；availability 全選後取消 China mainland。
+2. **Pricing and Availability** → ✅ 完成（Free／174 region、China mainland 排除；見第二節，無 API，網頁做的）。
 3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright 已由 `npm run asc:fill -- --apply` 寫入；截圖 12 張已由 `npm run asc:shots -- --apply` 上傳掛版並排好順序。網頁端這一段只剩複查（Build 已掛 1.0.0 (3)，不要動）。
 4. **版本頁下方 App Review Information** → ✅ **已全部由 API 寫入**（2027-01-02 `npm run asc:fill -- --review-last Lim --review-phone "<號碼>" --apply`）：`demoAccountRequired=false`、Andirew Lim／支援信箱／電話、Notes 全文。網頁端開到該區確認即可（電話在本檔不留存）。
-5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。**這一步沒有 API**（見開頭第 3 點），只能網頁點。
-6. 右上角 **Add for Review** → 選版本 1.0 → 合規問卷逐項 Yes → 送出後 `npm run asc:status` 應顯示 `WAITING_FOR_REVIEW`。**這一步也只能網頁點**（開頭第 5 點：`POST /v1/appStoreVersionSubmissions` 回不允許 CREATE）。
-7. TestFlight 內部測試裝實機 QA（小工具、通知、分享）可與 1–6 並行，送審前完成即可。
-8. Android 側另依 `PRIVACY-DECLARATIONS.md` 第三節填 Play Console（upload key 建立後）。
+5. **App Privacy**（左側獨立頁）→ ✅ **已 Save + Publish**（Data Not Collected）。**這一步沒有 API**（見開頭第 3 點）。
+6. **Add for Review** → ✅ **2027-01-02 22:20 已送出**：Draft Submission「1 Item Submitted（iOS App 1.0 · 1.0.0 (3)）」，`npm run asc:status` 讀回 `WAITING_FOR_REVIEW`。**這一步只能網頁點**（開頭第 5 點：`POST /v1/appStoreVersionSubmissions` 回不允許 CREATE）。合規問卷沒被問到（`ITSAppUsesNonExemptEncryption=false` ＋ China mainland 已排除，故 Security Assessment／AIGC 兩條只是橫幅、不擋送審）。
+7. 接下來：Apple 說「最多 48 小時」，但 1 月初是年後旺季、實際可能 2–4 天。查狀態用 `npm run asc:status`（`WAITING_FOR_REVIEW` → `IN_APP_REVIEW` → `READY_FOR_SALE`）；核准後因 `releaseType=AFTER_APPROVAL` 會自動上架，無需任何動作。若被拒（最可能是 4.2 命理分際），改文字重送即可，不必重建 binary。
+8. TestFlight 內部測試裝實機 QA（小工具、通知、分享）仍可並行；审查期間**不要**再改版本欄位，會被踢回 `METADATA_REJECTED`／重排佇列。
+9. Android 側另依 `PRIVACY-DECLARATIONS.md` 第三節填 Play Console（upload key 建立後）。
