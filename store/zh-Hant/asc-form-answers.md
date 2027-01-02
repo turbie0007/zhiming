@@ -3,8 +3,8 @@
 更新日期：2027-01-02
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
 現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
-上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
-2027-01-02 以 App Manager 金鑰讀 API 核對：**版本 1.0 有 `en-US` 與 `zh-Hant` 兩個語言，兩邊的 Promotional Text／Description／Keywords／Support URL 皆空**；`dataProtectionDeclarations` 回 404＝App Privacy 尚未申報；尚無送審紀錄。`appInfos` 與 `ageRatingDeclarations` 對 App Manager 角色回 403，Primary Language、類別與年齡問卷只能在網頁確認。**先改 Primary Language 為 Chinese (Traditional)，再只填繁中欄位**，否則必填欄位會落在 en-US。
+上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**尚未建立**：Apple 要求聯絡人姓氏，須 `npm run asc:fill -- --review-last <姓氏> --apply`（電話選填 `--review-phone`），沒有姓氏時腳本會略過該步驟、不影響其他欄位。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
+2027-01-02 以 App Manager 金鑰讀 API 核對：**版本 1.0 有 `en-US` 與 `zh-Hant` 兩個語言**——`zh-Hant` 文字欄位現已由 `asc:fill --apply` 填好，`en-US` 仍全空；`dataProtectionDeclarations` 回 404＝App Privacy 尚未申報；尚無送審紀錄。`appInfos` 與 `ageRatingDeclarations` 對 App Manager 角色回 403，Primary Language、類別與年齡問卷只能在網頁確認。**先把 Primary Language 改成 Chinese (Traditional)**，否則必填欄位會落在 en-US。
 用法：照下列欄位貼值；標「待決」者需使用者提供，不得代填虛構聯絡方式。
 
 > 名稱已統一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
@@ -41,6 +41,8 @@
 | Build | **已於 2027-01-02 13:14 掛好 1.0.0 (3)**（`npm run asc:status` 顯示 `build attached: 3`；舊 build 2 的網頁資產已過期，不要改選它） |
 | App Preview | 不上傳（選填） |
 
+> ✅ 上列 Promotional Text／Keywords／Support URL／Marketing URL／Copyright 五項 **2027-01-02 已用 `npm run asc:fill -- --apply` 寫入 `zh-Hant`**，值即本檔與 `listing.json` 的內容，網頁端只需複查；Name／Subtitle（在 App Information）、類別、年齡問卷、截圖仍需手動。
+
 **Description**（純文字、661 字，直接貼）：
 
 知命，而不認命。
@@ -70,11 +72,13 @@
 
 **截圖**（2027-01-01 以 web 20261171／build 3 重拍，`node scripts/store-assets/validate.mjs` PASS）：
 
-必填只有兩組，其他尺寸欄位留空由 Apple 自動縮放（規格見 App Store Connect Help → Screenshot specifications）：
+✅ **2027-01-02 已由 `npm run asc:shots -- --apply` 上傳並掛到 `zh-Hant` 版本 1.0**，共 12 個 placement（狀態 ACTIVE，順序已按 `01-chart → 06-dark` 排好，核對方式：`GET /v1/appStoreVersionLocalizations/{id}/placements?filter[placementType]=APP_SCREENSHOT&sort=placementGroupPosition`）。走的是新的 App Asset Library 流程（`appAssetLibraryImages` reserve→upload→commit，再 `appAssetLibraryPlacements`＋ordering request），**不是**已淘汰的 `appScreenshotSets`；舊 flow 的列舉裡沒有 6.3 吋與 13 吋，無法表示這兩組尺寸。指令預設 dry run，`--device ios-iphone`／`--device ios-ipad` 可只做一組，重複執行會先比對 asset library 中同 `referenceName`＋同 `specId` 的圖片並沿用。
 
-- iPhone「**Dynamic Island（medium display）**」＝ 6.3 吋（1206×2622，亦可 1179×2556）：`store/zh-Hant/native/ios-iphone/01-chart.png` … `06-dark.png`，依序上傳 6 張。
-- iPad「**13-inch display**」（2064×2752）：binary 為 universal，需上傳 `store/zh-Hant/native/ios-ipad/01-chart.png` … `06-dark.png` 6 張。
-- 皆無透明通道、sRGB、1.7–1.9 MB，符合規格。
+兩組尺寸對應（規格見 App Store Connect Help → Screenshot specifications）：
+
+- iPhone 6.3 吋（1206×2622）＝ `IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE`：`store/zh-Hant/native/ios-iphone/01-chart.png` … `06-dark.png`。
+- iPad 13 吋（2064×2752）＝ `IPAD_13_PROFILE`：`store/zh-Hant/native/ios-ipad/01-chart.png` … `06-dark.png`（binary 為 universal，iPad 欄位必填）。
+- 皆無透明通道、sRGB、1.7–1.9 MB，符合規格（`alphaAllowed=false` 的 spec 才会被匹配到）。
 
 ## 四、App Review Information
 
@@ -117,7 +121,7 @@
 
 1. **supportEmail**：vapourware@hotmail.com
 2. **supportUrl**：https://www.myzhiming.com/about（/about 聯絡區塊已加該信箱；push 部署後生效）
-3. **審查聯絡人**：Andirew／vapourware@hotmail.com（電話未提供；姓名拼字待使用者確認）
+3. **審查聯絡人**：Andirew／vapourware@hotmail.com（姓氏與電話未提供——Apple 建立 App Review 紀錄一定要有姓氏，故 `asc:fill` 需 `--review-last`。Andirew 為品牌拼字，非誤字）
 4. **Copyright**：2026 Wang Jen Lim
 5. **商店名稱**：知命－八字排盤（ASC 與 listing 已統一）
 
@@ -125,8 +129,8 @@
 
 1. **App Information** → Primary Language 改 Chinese (Traditional)、名稱／副標題、類別、Content Rights、Privacy Policy URL、Age Rating 問卷。
 2. **Pricing and Availability** → Free；availability 全選後取消 China mainland。
-3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright、截圖 12 張（Build 已掛 1.0.0 (3)，不要動）。
-4. **版本頁下方 App Review Information** → Sign-in 關閉、Andirew／支援信箱、Notes 貼全文。
+3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright 已由 `npm run asc:fill -- --apply` 寫入；截圖 12 張已由 `npm run asc:shots -- --apply` 上傳掛版並排好順序。網頁端這一段只剩複查（Build 已掛 1.0.0 (3)，不要動）。
+4. **版本頁下方 App Review Information** → Sign-in 關閉、Andirew／支援信箱、Notes 貼全文；或用 `npm run asc:fill -- --review-last <姓氏> --apply` 一次寫入（未給姓氏時腳本會略過這一步）。
 5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。
 6. 右上角 **Add for Review** → 選版本 1.0 → 合規問卷逐項 Yes → 送出後 `npm run asc:status` 應顯示 `WAITING_FOR_REVIEW`。
 7. TestFlight 內部測試裝實機 QA（小工具、通知、分享）可與 1–6 並行，送審前完成即可。

@@ -45,9 +45,10 @@ function base64url(input) {
   return buf.toString('base64url');
 }
 
-export async function api(jwt, path, payload) {
+export async function api(jwt, path, payload, method) {
+  const verb = method || (payload ? 'PATCH' : 'GET');
   const response = await fetch(`${BASE}${path}`, {
-    method: payload ? 'PATCH' : 'GET',
+    method: verb,
     headers: { Authorization: `Bearer ${jwt}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
     ...(payload ? { body: JSON.stringify(payload) } : {}),
   });
