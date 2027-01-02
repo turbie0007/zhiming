@@ -47,7 +47,9 @@
 | Build | **已於 2027-01-02 13:14 掛好 1.0.0 (3)**（`npm run asc:status` 顯示 `build attached: 3`；舊 build 2 的網頁資產已過期，不要改選它） |
 | App Preview | 不上傳（選填） |
 
-> ✅ 上列 Promotional Text／Keywords／Support URL／Marketing URL／Copyright 五項 **2027-01-02 已用 `npm run asc:fill -- --apply` 寫入 `zh-Hant`**，值即本檔與 `listing.json` 的內容，網頁端只需複查；Name／Subtitle（在 App Information）、類別、年齡問卷、截圖仍需手動。
+> ✅ 上列 Promotional Text／Keywords／Support URL／Marketing URL／Copyright 五項 **2027-01-02 已用 `npm run asc:fill -- --apply` 寫入 `zh-Hant`**，值即本檔與 `listing.json` 的內容。Name／Subtitle（在 App Information）、類別、年齡問卷、截圖、Privacy Policy URL **也全部寫完**，網頁端只剩「載入頁面確認」。
+>
+> ✅ 2027-01-02 已**刪除版本 1.0 的空白 `en-US` 本地化**（`DELETE /v1/appStoreVersionLocalizations/{id}`，App Manager 金鑰可做）。原因：該本地化描述／截圖／支援網址全空，ASC 送審會逐個本地化驗證而擋下（missing metadata）。刪掉後版本只剩 `zh-Hant` 一個本地化（desc 661／截圖 12），與主要語言一致。App Information 層的 `en-US`（名稱／Privacy URL）保留、不影響送審。
 
 **Description**（純文字、661 字，直接貼）：
 
