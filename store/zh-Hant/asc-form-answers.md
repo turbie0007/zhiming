@@ -4,9 +4,10 @@
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
 現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
 上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
+2027-01-02 以 App Manager 金鑰讀 API 核對：**版本 1.0 有 `en-US` 與 `zh-Hant` 兩個語言，兩邊的 Promotional Text／Description／Keywords／Support URL 皆空**；`dataProtectionDeclarations` 回 404＝App Privacy 尚未申報；尚無送審紀錄。`appInfos` 與 `ageRatingDeclarations` 對 App Manager 角色回 403，Primary Language、類別與年齡問卷只能在網頁確認。**先改 Primary Language 為 Chinese (Traditional)，再只填繁中欄位**，否則必填欄位會落在 en-US。
 用法：照下列欄位貼值；標「待決」者需使用者提供，不得代填虛構聯絡方式。
 
-> 名稱已统一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
+> 名稱已統一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
 
 ## 一、General → App Information
 
@@ -69,9 +70,11 @@
 
 **截圖**（2027-01-01 以 web 20261171／build 3 重拍，`node scripts/store-assets/validate.mjs` PASS）：
 
-- iPhone 6.9 吋（1206×2622）：`store/zh-Hant/native/ios-iphone/01-chart.png` … `06-dark.png`，依序上傳 6 張。
-- iPad 13 吋（2064×2752）：binary 為 universal，需上傳 `store/zh-Hant/native/ios-ipad/01-chart.png` … `06-dark.png` 6 張。
-- 皆無透明通道、sRGB、<8MB，符合規格。
+必填只有兩組，其他尺寸欄位留空由 Apple 自動縮放（規格見 App Store Connect Help → Screenshot specifications）：
+
+- iPhone「**Dynamic Island（medium display）**」＝ 6.3 吋（1206×2622，亦可 1179×2556）：`store/zh-Hant/native/ios-iphone/01-chart.png` … `06-dark.png`，依序上傳 6 張。
+- iPad「**13-inch display**」（2064×2752）：binary 為 universal，需上傳 `store/zh-Hant/native/ios-ipad/01-chart.png` … `06-dark.png` 6 張。
+- 皆無透明通道、sRGB、1.7–1.9 MB，符合規格。
 
 ## 四、App Review Information
 
@@ -116,10 +119,15 @@
 2. **supportUrl**：https://www.myzhiming.com/about（/about 聯絡區塊已加該信箱；push 部署後生效）
 3. **審查聯絡人**：Andirew／vapourware@hotmail.com（電話未提供；姓名拼字待使用者確認）
 4. **Copyright**：2026 Wang Jen Lim
-5. **商店名稱**：知命－八字排盤（ASC 與 listing 已统一）
+5. **商店名稱**：知命－八字排盤（ASC 與 listing 已統一）
 
 ## 七、填完後順序
 
-1. 存檔各頁 → TestFlight 內部測試裝實機 QA（小工具、通知、分享）。
-2. 實機 QA 通過、待決清單補齊 → **Add for Review**。
-3. Android 側另依 `PRIVACY-DECLARATIONS.md` 第三節填 Play Console（upload key 建立後）。
+1. **App Information** → Primary Language 改 Chinese (Traditional)、名稱／副標題、類別、Content Rights、Privacy Policy URL、Age Rating 問卷。
+2. **Pricing and Availability** → Free；availability 全選後取消 China mainland。
+3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright、截圖 12 張（Build 已掛 1.0.0 (3)，不要動）。
+4. **版本頁下方 App Review Information** → Sign-in 關閉、Andirew／支援信箱、Notes 貼全文。
+5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。
+6. 右上角 **Add for Review** → 選版本 1.0 → 合規問卷逐項 Yes → 送出後 `npm run asc:status` 應顯示 `WAITING_FOR_REVIEW`。
+7. TestFlight 內部測試裝實機 QA（小工具、通知、分享）可與 1–6 並行，送審前完成即可。
+8. Android 側另依 `PRIVACY-DECLARATIONS.md` 第三節填 Play Console（upload key 建立後）。
