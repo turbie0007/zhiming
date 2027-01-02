@@ -12,6 +12,7 @@
     "build:android": "npm run sync:android && cd android && ./gradlew assembleDebug",
     "release:android": "node scripts/release.mjs android",
     "release:ios": "node scripts/release.mjs ios",
+    "asc:status": "node scripts/asc/status.mjs",
     "test:release": "node --test scripts/release.test.mjs",
     "open:ios": "cap open ios",
     "open:android": "cap open android",
