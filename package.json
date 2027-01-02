@@ -16,6 +16,7 @@
     "asc:attach": "node scripts/asc/attach.mjs",
     "asc:fill": "node scripts/asc/fill.mjs",
     "asc:shots": "node scripts/asc/shots.mjs",
+    "asc:setup": "node scripts/asc/setup.mjs",
     "asc:upload": "node scripts/asc/upload.mjs",
     "test:release": "node --test scripts/release.test.mjs",
     "open:ios": "cap open ios",

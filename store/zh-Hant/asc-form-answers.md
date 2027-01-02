@@ -3,8 +3,13 @@
 更新日期：2027-01-02
 來源：`listing.json`／`listing-copy.md`（繁中文案）、`PRIVACY-DECLARATIONS.md`（隱私申報）、已上傳 archive。
 現況：ASC 記錄名稱**知命－八字排盤**、bundle `top.turbie.zhiming`；build 1.0.0 (3) **已上傳並掛到版本 1.0**（2027-01-02 12:59 以 `xcodebuild -exportArchive` 直送，13:01 `processingState=VALID`，13:14 `npm run asc:attach -- --apply` 掛版成功；到期 2027-04-01）；build 1.0.0 (2) 為 2026-11-28 已上傳的舊資產版本，不要選。
-上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**尚未建立**：Apple 要求聯絡人姓氏，須 `npm run asc:fill -- --review-last <姓氏> --apply`（電話選填 `--review-phone`），沒有姓氏時腳本會略過該步驟、不影響其他欄位。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
-2027-01-02 以 App Manager 金鑰讀 API 核對：**版本 1.0 有 `en-US` 與 `zh-Hant` 兩個語言**——`zh-Hant` 文字欄位現已由 `asc:fill --apply` 填好，`en-US` 仍全空；`dataProtectionDeclarations` 回 404＝App Privacy 尚未申報；尚無送審紀錄。`appInfos` 與 `ageRatingDeclarations` 對 App Manager 角色回 403，Primary Language、類別與年齡問卷只能在網頁確認。**先把 Primary Language 改成 Chinese (Traditional)**，否則必填欄位會落在 en-US。
+上傳與核對改用 CLI，不必再靠 Organizer：`npm run asc:upload -- --dry-run` 先看會送哪個 archive，去掉 `--dry-run` 即重簽並上傳；`npm run asc:attach`（加 `--apply` 才寫入）掛 build；`npm run asc:status` 查 processing 與是否已掛版；`npm run asc:fill`（加 `--apply`）寫入繁中的 Promotional Text／Description／Keywords／Support／Marketing URL 與 Copyright。**已以 `asc:fill --apply` 寫入完畢**：`zh-Hant` 五個文字欄位與 copyright `2026 Wang Jen Lim` 皆與 `listing.json` 一致（再跑 dry run 顯示 already matches）。App Review 紀錄**尚未建立**：Apple 要求聯絡人姓氏，須 `npm run asc:fill -- --review-last <姓氏> --apply`（電話選填 `--review-phone`），沒有姓氏時腳本會略過該步驟、不影響其他欄位。`npm run asc:shots`（加 `--apply`）走上新的 App Asset Library 流程上傳截圖並掛到 locale，**12 張已於 2027-01-02 完成**；舊的 `appScreenshotSets` 端點已淘汰且列舉裡沒有 6.3／13 吋尺寸，別再試著用它上傳。`npm run asc:setup`（加 `--apply`）寫 Secondary Category 與年齡問卷（兩者皆已於 2027-01-02 寫入）。**App Privacy 與 Add for Review 這一步沒有可用 API**，見下一行核對結果。ASC API key 需 **App Manager** 角色才能掛版（Developer 角色讀得到、寫入會 403）；憑證與 key 放在 repo 外的 `~/.zhiming-asc/`，目前用 `572L7269NU`。
+2027-01-02 以 App Manager 金鑰重讀 API，更正前一版的三項判斷：
+1. **Primary Language 已經是 `zh-Hant`**（`GET /v1/apps/{id}` 的 `primaryLocale`＝`zh-Hant`），不用改；`Content Rights` 已是 `DOES_NOT_USE_THIRD_PARTY_CONTENT`、`Made for Kids` false。名稱為空的判斷也錯了——名稱／副標題在 `appInfoLocalizations`，兩邊都已是「知命－八字排盤／觀四柱五行，循節氣讀懂命盤」；`en-US` 的版本欄位仍全空（不影響送審，因為主要語言是繁中）。
+2. **年齡問卷可用 API 填**（App Manager 角色可寫）：`npm run asc:setup -- --apply` 已把 26 題全答「無」並寫入成功（讀回 26/26 answered、0 non-"no"）。注意規格：`advertising／datingAndRelationships／gambling／healthOrWellnessTopics／lootBox／messagingAndChat／parentalControls／ageAssurance／sharedLocation／socialMedia／socialMediaAgeRestricted／unrestrictedWebAccess／userGeneratedContent` 是 **boolean**，其餘（暴力、性、髒話、賭博模擬、槍械、醫療、酒精、恐怖、競賽等）是 **`NONE`／`INFREQUENT_OR_MILD`／`FREQUENT_OR_INTENSE` 字串**，而且一次 PATCH 必須把所有題一起送，否則回 `ENTITY_ERROR.ATTRIBUTE.REQUIRED`。
+3. **App Privacy 沒有 API**：`POST/GET /v1/dataProtectionDeclarations` 回 `404 NOT_FOUND: The path provided does not match a defined resource type`，`/v1/apps/{id}/relationships/dataProtectionDeclarations` 回 `PATH_ERROR: relationship does not exist`，`/v1/dataPrivacyLabels`、`/v1/dataPrivacyChoices` 亦 404——Apple 已把那組 beta 端點移除。**只能在 App Store Connect 網頁做**（App 隱私權 → 選「否，我們不會從此 App 收集資料」→ 追蹤「否」→ 儲存 → **Publish**）。
+4. 類別：**兩個都已設好**——`primaryCategory=REFERENCE`、`secondaryCategory=EDUCATION`。寫法是 `PATCH /v1/appInfos/{id}` 帶 `relationships.secondaryCategory`（Apple 文件「Modify an app info」的用法）；**不要**用 `PATCH /v1/appInfos/{id}/relationships/secondaryCategory`，那個端點對 App Manager 金鑰回 403，害我一度以為類別只能走網頁。`npm run asc:setup -- --apply` 已寫入並讀回確認。
+尚無送審紀錄（`appStoreVersionSubmissions` 空）。
 用法：照下列欄位貼值；標「待決」者需使用者提供，不得代填虛構聯絡方式。
 
 > 名稱已統一（2026-11-28 使用者決定）：ASC 記錄與 listing 檔皆為**知命－八字排盤**（「知命」全球被占）。
@@ -15,9 +20,9 @@
 | --- | --- |
 | Name | 知命－八字排盤 |
 | Subtitle | 觀四柱五行，循節氣讀懂命盤 |
-| Primary Language | Chinese (Traditional)（目前記錄為 English (U.S.)，需改） |
-| Primary Category | 參考（Reference） |
-| Secondary Category | 教育（Education） |
+| Primary Language | Chinese (Traditional)（✅ API 讀回 `primaryLocale=zh-Hant`，已正確） |
+| Primary Category | 參考（Reference）（✅ 已是 `REFERENCE`） |
+| Secondary Category | 教育（Education）——✅ 已由 `npm run asc:setup -- --apply` 寫入 |
 | Content Rights（是否含第三方內容） | 否（介面與文字皆原創；引用之古籍為公共領域） |
 | Privacy Policy URL | https://www.myzhiming.com/privacy/ |
 | License Agreement | 維持 Apple 標準 EULA |
@@ -113,7 +118,7 @@
 4. Privacy Policy URL：https://www.myzhiming.com/privacy/
 5. 帳號刪除（5.1.1(v)）：不適用（無帳號）。
 
-**Age Rating**：問卷各項（暴力、恐怖、醫療、酒精、賭博、性、粗俗語言、毒品、 unrestricted web access）皆「無」→ **4+**。
+**Age Rating**：問卷各項（暴力、恐怖、醫療、酒精、賭博、性、粗俗語言、毒品、unrestricted web access）皆「無」→ **4+**。✅ 2027-01-02 已用 `npm run asc:setup -- --apply` 寫入 26 題（13 個 boolean 為 false、13 個 enum 為 `NONE`），讀回 26/26 answered；請在網頁重新載入 App Information 確認顯示 4+。
 
 **出口合規**：binary 已含 `ITSAppUsesNonExemptEncryption=false`，不需動作；若仍被問，選「僅使用豁免之標準加密」。
 
@@ -127,11 +132,11 @@
 
 ## 七、填完後順序
 
-1. **App Information** → Primary Language 改 Chinese (Traditional)、名稱／副標題、類別、Content Rights、Privacy Policy URL、Age Rating 問卷。
+1. **App Information** → 只剩確認 Privacy Policy URL＝https://www.myzhiming.com/privacy/ 。Primary Language、名稱／副標題、Content Rights、Primary／Secondary Category、年齡問卷皆已完成（類別與問卷由 `asc:setup` 寫入）。
 2. **Pricing and Availability** → Free；availability 全選後取消 China mainland。
 3. **版本 1.0（語言選 Chinese (Traditional)）** → Promotional Text、Description、Keywords、Support URL、Marketing URL、Copyright 已由 `npm run asc:fill -- --apply` 寫入；截圖 12 張已由 `npm run asc:shots -- --apply` 上傳掛版並排好順序。網頁端這一段只剩複查（Build 已掛 1.0.0 (3)，不要動）。
 4. **版本頁下方 App Review Information** → Sign-in 關閉、Andirew／支援信箱、Notes 貼全文；或用 `npm run asc:fill -- --review-last <姓氏> --apply` 一次寫入（未給姓氏時腳本會略過這一步）。
-5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。
+5. **App Privacy**（左側獨立頁）→ 不收集 → **Save → Publish**（未 Publish 會擋送審）。**這一步沒有 API**（見開頭第 3 點），只能網頁點。
 6. 右上角 **Add for Review** → 選版本 1.0 → 合規問卷逐項 Yes → 送出後 `npm run asc:status` 應顯示 `WAITING_FOR_REVIEW`。
 7. TestFlight 內部測試裝實機 QA（小工具、通知、分享）可與 1–6 並行，送審前完成即可。
 8. Android 側另依 `PRIVACY-DECLARATIONS.md` 第三節填 Play Console（upload key 建立後）。
