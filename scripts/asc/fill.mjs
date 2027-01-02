@@ -63,7 +63,7 @@ async function main() {
 
   const notes = listing.appStore.reviewNotes;
   if (Buffer.byteLength(notes, 'utf8') > REVIEW_LIMIT) throw new Error(`review notes exceed ${REVIEW_LIMIT} bytes`);
-  // Apple rejects the create request unless the contact surname is present, so it has to come from the caller.
+  // Apple requires both the surname and a '+'-prefixed phone number before it will create the record.
   const lastName = argv.includes('--review-last') ? argv[argv.indexOf('--review-last') + 1] : '';
   const phone = argv.includes('--review-phone') ? argv[argv.indexOf('--review-phone') + 1] : '';
   const existing = await api(jwt, `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`).catch(() => ({ data: null }));
@@ -81,7 +81,7 @@ async function main() {
 
   if (!apply) {
     console.log('\nDry run only — nothing was written. Re-run with --apply to push these values.');
-    if (!lastName) console.log('App Review needs --review-last <surname> before it can be created.');
+    if (!(lastName && phone)) console.log('App Review needs both --review-last <surname> and --review-phone +<country><number> before the record can be created.');
     return;
   }
 
@@ -99,20 +99,20 @@ async function main() {
     await api(jwt, `/v1/appStoreReviewDetails/${existing.data.id}`, {
       data: { type: 'appStoreReviewDetails', id: existing.data.id, attributes: review },
     });
-  } else if (lastName) {
+  } else if (lastName && phone) {
     await api(jwt, '/v1/appStoreReviewDetails', {
       data: { type: 'appStoreReviewDetails', attributes: review,
         relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } },
       'POST',
     );
   } else {
-    console.log('\nSkipped App Review: Apple needs a surname before the record can be created. Re-run with --review-last <surname>.');
+    console.log('\nSkipped App Review: Apple needs a surname and a phone number. Re-run with --review-last <surname> --review-phone +<country><number>.');
   }
 
   const after = (await api(jwt, `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations?limit=20`)).data
     .find((item) => item.attributes.locale === locale);
   console.log(`\nWritten. ${locale} now has description ${[...(after.attributes.description || '')].length} chars, keywords ${(after.attributes.keywords || '').length ? 'set' : 'EMPTY'}, supportUrl ${after.attributes.supportUrl || 'EMPTY'}.`);
-  console.log('Still manual in the App Store Connect web console: App Name/Subtitle, categories, age rating, App Privacy publish, Add for Review (screenshots go through scripts/asc/shots.mjs).');
+  console.log('Still manual in the App Store Connect web console: App Privacy publish and Add for Review — Apple exposes no API for either (categories, age rating and privacy URLs go through scripts/asc/setup.mjs).');
 }
 
 main().catch((error) => {

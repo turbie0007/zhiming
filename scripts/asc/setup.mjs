@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { api, config, token } from './client.mjs';
 
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BUNDLE = 'top.turbie.zhiming';
 const SECONDARY_CATEGORY = 'EDUCATION';
 // Apple splits the questionnaire into booleans and three-level enums, and a PATCH must carry every item at once.
@@ -41,6 +45,12 @@ async function main() {
   console.log(`  primary category: ${label(primary)}`);
   console.log(`  secondary category: ${label(secondary)}${label(secondary) === secondaryWanted ? ' (as wanted)' : ` → ${secondaryWanted}`}`);
   if (!declaration.data) throw new Error('No ageRatingDeclaration resource to answer');
+  const listing = JSON.parse(readFileSync(join(root, 'store/zh-Hant/listing.json'), 'utf8'));
+  const privacyUrl = listing.pending.privacyPolicyUrl;
+  if (!privacyUrl) throw new Error('listing.json has no pending.privacyPolicyUrl');
+  const infoLocs = (await api(jwt, `/v1/appInfos/${info.id}/appInfoLocalizations?limit=10`)).data;
+  const needsPrivacy = infoLocs.filter((l) => (l.attributes.privacyPolicyUrl || '') !== privacyUrl);
+  console.log(`  privacy policy url: ${infoLocs.map((l) => `${l.attributes.locale}=${l.attributes.privacyPolicyUrl || 'EMPTY'}`).join(' ')} → ${privacyUrl} (${needsPrivacy.length} to write)`);
   const answers = declaration.data.attributes;
   const unanswered = AGE_KEYS.filter((key) => answers[key] === null || answers[key] === undefined);
   const truthy = AGE_KEYS.filter((key) => answers[key] === true || (typeof answers[key] === 'string' && answers[key] !== 'NONE'));
@@ -63,6 +73,13 @@ async function main() {
       data: { type: 'ageRatingDeclarations', id: declaration.data.id, attributes: ageAnswers() },
     });
     console.log(`  age questionnaire answered "no" for ${AGE_KEYS.length} items`);
+  }
+
+  for (const loc of needsPrivacy) {
+    await api(jwt, `/v1/appInfoLocalizations/${loc.id}`, {
+      data: { type: 'appInfoLocalizations', id: loc.id, attributes: { privacyPolicyUrl: privacyUrl } },
+    });
+    console.log(`  privacy policy url set for ${loc.attributes.locale}`);
   }
 
   const after = (await api(jwt, `/v1/appInfos/${info.id}/ageRatingDeclaration`)).data.attributes;
